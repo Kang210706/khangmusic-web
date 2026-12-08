@@ -24,8 +24,8 @@ export const siteConfig = {
   github: {
     /** Repo chứa bản cài Windows (.exe) */
     desktopRepo: 'Kang210706/KhangMusic',
-    /** Thời gian cache kết quả GitHub API (phút) */
-    cacheMinutes: 15,
+    /** Thời gian cache kết quả GitHub API (phút) — giữ ngắn để bản mới lên nhanh */
+    cacheMinutes: 1,
 
     /**
      * GHI ĐÈ LINK TẢI THỦ CÔNG:
@@ -40,8 +40,14 @@ export const siteConfig = {
 
   // 3. DỮ LIỆU DỰ PHÒNG KHI OFFLINE HOẶC GITHUB CHƯA PHẢN HỒI
   fallback: {
-    version: 'v2.0.0',
+    version: '',
     windowsUrl: 'https://github.com/Kang210706/KhangMusic/releases/latest',
+  },
+
+  // 3B. FILE CÀI ĐẶT ANDROID (.APK)
+  android: {
+    apkUrl: '/downloads/KhangMusic.apk',
+    fileName: 'KhangMusic.apk',
   },
 
   // 4. HƯỚNG DẪN CÀI ĐẶT NHANH TRÊN WINDOWS

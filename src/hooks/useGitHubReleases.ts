@@ -15,10 +15,14 @@ interface GitHubAsset {
 interface GitHubRelease {
   tag_name: string;
   html_url: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+  created_at?: string | null;
   assets?: GitHubAsset[];
 }
 
-const CACHE_KEY = 'khang_music_win_release_v3';
+const CACHE_KEY = 'khang_music_win_release_v4';
 
 function applyOverrides(data: WindowsReleaseInfo): WindowsReleaseInfo {
   const o = siteConfig.github.manualOverrides;
@@ -35,6 +39,37 @@ function getFallback(): WindowsReleaseInfo {
     windowsUrl: siteConfig.fallback.windowsUrl,
     isDirectFile: false,
   });
+}
+
+function parseSemver(tag: string): [number, number, number] {
+  const match = tag.match(/(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return [0, 0, 0];
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function compareReleasesDesc(a: GitHubRelease, b: GitHubRelease): number {
+  const timeA = Date.parse(a.published_at || a.created_at || '') || 0;
+  const timeB = Date.parse(b.published_at || b.created_at || '') || 0;
+  if (timeB !== timeA) return timeB - timeA;
+
+  const [aMaj, aMin, aPat] = parseSemver(a.tag_name);
+  const [bMaj, bMin, bPat] = parseSemver(b.tag_name);
+  if (bMaj !== aMaj) return bMaj - aMaj;
+  if (bMin !== aMin) return bMin - aMin;
+  return bPat - aPat;
+}
+
+function pickBestExeAsset(assets?: GitHubAsset[]): GitHubAsset | undefined {
+  if (!assets || assets.length === 0) return undefined;
+  const exeAssets = assets.filter((a) => a.name.toLowerCase().endsWith('.exe'));
+  if (exeAssets.length === 0) return undefined;
+  if (exeAssets.length === 1) return exeAssets[0];
+
+  // Prioritize installer/setup .exe over portable or auxiliary .exe files
+  const setupExe = exeAssets.find((a) =>
+    /setup|installer|install/i.test(a.name)
+  );
+  return setupExe ?? exeAssets[0];
 }
 
 export function useGitHubReleases(): WindowsReleaseInfo {
@@ -58,36 +93,71 @@ export function useGitHubReleases(): WindowsReleaseInfo {
     let cancelled = false;
 
     async function loadLatest() {
+      // If cache is still fresh (< cacheMinutes), show it and avoid unnecessary API calls
+      let hasFreshCache = false;
       try {
         const raw = localStorage.getItem(CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as { ts: number; data: WindowsReleaseInfo };
           const maxAge = siteConfig.github.cacheMinutes * 60 * 1000;
           if (Date.now() - parsed.ts < maxAge && parsed.data) {
+            hasFreshCache = true;
             if (!cancelled) setInfo(applyOverrides(parsed.data));
-            return;
           }
         }
       } catch {
         // Ignore storage errors
       }
 
-      try {
-        const res = await fetch(
-          `https://api.github.com/repos/${siteConfig.github.desktopRepo}/releases/latest`,
-          { headers: { Accept: 'application/vnd.github+json' } }
-        );
-        if (!res.ok) throw new Error('GitHub latest release unavailable');
+      if (hasFreshCache) return;
 
-        const rel = (await res.json()) as GitHubRelease;
-        const exeAsset = rel.assets?.find((a) =>
-          a.name.toLowerCase().endsWith('.exe')
+      const repo = siteConfig.github.desktopRepo;
+      const headers: HeadersInit = { Accept: 'application/vnd.github+json' };
+
+      try {
+        const listRes = await fetch(
+          `https://api.github.com/repos/${repo}/releases?per_page=10`,
+          { headers, cache: 'no-store' }
         );
+
+        let chosenRelease: GitHubRelease | undefined;
+        let chosenExe: GitHubAsset | undefined;
+
+        if (listRes.ok) {
+          const releases = (await listRes.json()) as GitHubRelease[];
+          const validReleases = releases
+            .filter((r) => !r.draft)
+            .sort(compareReleasesDesc);
+
+          for (const rel of validReleases) {
+            const exe = pickBestExeAsset(rel.assets);
+            if (exe) {
+              chosenRelease = rel;
+              chosenExe = exe;
+              break;
+            }
+          }
+
+          if (!chosenRelease && validReleases.length > 0) {
+            chosenRelease = validReleases[0];
+          }
+        } else {
+          // Fallback to /releases/latest if /releases list endpoint fails
+          const latestRes = await fetch(
+            `https://api.github.com/repos/${repo}/releases/latest`,
+            { headers, cache: 'no-store' }
+          );
+          if (!latestRes.ok) throw new Error('GitHub releases unavailable');
+          chosenRelease = (await latestRes.json()) as GitHubRelease;
+          chosenExe = pickBestExeAsset(chosenRelease.assets);
+        }
+
+        if (!chosenRelease) throw new Error('No releases found');
 
         const fresh: WindowsReleaseInfo = {
-          version: rel.tag_name || siteConfig.fallback.version,
-          windowsUrl: exeAsset?.browser_download_url || rel.html_url,
-          isDirectFile: Boolean(exeAsset),
+          version: chosenRelease.tag_name || siteConfig.fallback.version,
+          windowsUrl: chosenExe?.browser_download_url || chosenRelease.html_url,
+          isDirectFile: Boolean(chosenExe),
         };
 
         try {

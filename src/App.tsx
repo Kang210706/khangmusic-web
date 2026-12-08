@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { Download, Github } from 'lucide-react';
+import { Download, Github, Smartphone } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
@@ -199,12 +199,28 @@ export function App() {
           {siteConfig.brand.subtitle}
         </motion.p>
 
-        {/* Single Centered Magnetic Windows (.exe) CTA */}
-        <motion.div variants={ITEM_VARIANTS} className="mt-9">
+        {/* Dual Centered Download CTAs: Windows (.exe) & Android (.apk) */}
+        <motion.div
+          variants={ITEM_VARIANTS}
+          className="mt-9 flex flex-col items-center justify-center gap-3.5 sm:flex-row"
+        >
           <MagneticDownloadButton
             href={release.windowsUrl}
             isDirectFile={release.isDirectFile}
           />
+
+          <motion.a
+            href={siteConfig.android.apkUrl}
+            download={siteConfig.android.fileName}
+            onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="group inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#090D16]/90 px-7 py-4 text-[#F0F9FF] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524] sm:px-8 sm:py-[18px]"
+          >
+            <Smartphone className="h-5 w-5 text-[#38BDF8]" />
+            <span className="text-lg font-bold tracking-tight">Android (.apk)</span>
+            <Download className="h-5 w-5 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
+          </motion.a>
         </motion.div>
 
         {/* 3D Tilt + Spotlight Windows Install Guide */}
