@@ -11,9 +11,9 @@ export const siteConfig = {
   // 1. NHẬN DIỆN THƯƠNG HIỆU
   brand: {
     wordmark: 'KHANG MUSIC',
-    badge: 'WINDOWS DESKTOP',
+    badge: 'WINDOWS • ANDROID • IOS',
     title: 'Khang Music',
-    subtitle: 'Trải nghiệm nghe nhạc không quảng cáo trên Windows.',
+    subtitle: 'Trải nghiệm nghe nhạc không quảng cáo trên Windows, Android & iOS.',
     author: 'Nguyễn Trọng Khang',
     email: 'khang.nguyen.eng@gmail.com',
     githubUrl: 'https://github.com/Kang210706/KhangMusic',
@@ -48,6 +48,13 @@ export const siteConfig = {
   android: {
     apkUrl: '/downloads/KhangMusic.apk',
     fileName: 'KhangMusic.apk',
+  },
+
+  // 3C. FILE CÀI ĐẶT IOS (.IPA)
+  ios: {
+    ipaUrl: '/downloads/KhangMusic-iOS.ipa',
+    fileName: 'KhangMusic-iOS.ipa',
+    altStoreSourceUrl: 'https://khangmusic-web.vercel.app/altstore.json',
   },
 
   // 4. HƯỚNG DẪN CÀI ĐẶT NHANH TRÊN WINDOWS

@@ -22,8 +22,8 @@
           "buildVersion": "2",
           "date": "2026-12-09",
           "localizedDescription": "Tự động kiểm tra cập nhật trong app, hỗ trợ nguồn AltStore/SideStore và tối ưu streaming <1s trên iOS.",
-          "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 35000000
+          "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
+          "size": 9420748
         }
       ],
       "appPermissions": {
