@@ -1,8 +1,8 @@
 {
-  "version": "1.0.5",
-  "buildNumber": 2,
-  "releaseDate": "2026-12-09",
-  "releaseNotes": "- Tự động kiểm tra bản cập nhật mới ngay khi mở ứng dụng.\n- Hỗ trợ nguồn AltStore / SideStore cho iOS.\n- Hỗ trợ cập nhật OTA qua Shorebird.\n- Tối ưu tốc độ tải nhạc <1s và tìm kiếm ưu tiên bản Official trên iOS & Android.",
+  "version": "3.0.0",
+  "buildNumber": 3,
+  "releaseDate": "2026-12-10",
+  "releaseNotes": "- Hỗ trợ DSP thực thụ trên iOS (Equalizer 10 dải tần, Hiệu ứng Vang, Tăng âm trầm, 8D, Khuếch đại).\n- Hỗ trợ chuyển đổi ngôn ngữ Tiếng Việt / English.\n- Loại bỏ chú thích tiếng Anh thừa và chữ Android Native.",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
