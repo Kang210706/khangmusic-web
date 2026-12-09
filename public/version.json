@@ -1,0 +1,9 @@
+{
+  "version": "1.0.5",
+  "buildNumber": 2,
+  "releaseDate": "2026-12-09",
+  "releaseNotes": "- Tự động kiểm tra bản cập nhật mới ngay khi mở ứng dụng.\n- Hỗ trợ nguồn AltStore / SideStore cho iOS.\n- Hỗ trợ cập nhật OTA qua Shorebird.\n- Tối ưu tốc độ tải nhạc <1s và tìm kiếm ưu tiên bản Official trên iOS & Android.",
+  "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
+  "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/tag/ios-latest",
+  "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
+}

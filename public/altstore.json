@@ -1,0 +1,39 @@
+{
+  "name": "Khang Music Source",
+  "identifier": "com.khang.music.source",
+  "subtitle": "Khang Music iOS Official Releases",
+  "description": "Nguồn cập nhật chính thức của Khang Music cho AltStore và SideStore.",
+  "iconURL": "https://khangmusic-web.vercel.app/icon.png",
+  "website": "https://khangmusic-web.vercel.app/",
+  "tintColor": "#38BDF8",
+  "apps": [
+    {
+      "name": "Khang Music",
+      "bundleIdentifier": "com.khang.music.khangamnhacMobile",
+      "developerName": "Khang Nguyen",
+      "subtitle": "Nghe nhạc không quảng cáo, DSP & Lyrics đồng bộ",
+      "localizedDescription": "Khang Music hỗ trợ phát nhạc chất lượng cao <1s, tìm kiếm ưu tiên bản Official, SoundCloud HLS, Lyrics đồng bộ và nhập playlist từ Spotify / YouTube / SoundCloud.",
+      "iconURL": "https://khangmusic-web.vercel.app/icon.png",
+      "tintColor": "#38BDF8",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.0.5",
+          "buildVersion": "2",
+          "date": "2026-12-09",
+          "localizedDescription": "Tự động kiểm tra cập nhật trong app, hỗ trợ nguồn AltStore/SideStore và tối ưu streaming <1s trên iOS.",
+          "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
+          "size": 35000000
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryUsageDescription": "Chọn ảnh đại diện từ thư viện ảnh của bạn.",
+          "NSPhotoLibraryAddUsageDescription": "Lưu ảnh Wrapped chất lượng cao vào Thư viện Ảnh của bạn."
+        }
+      }
+    }
+  ],
+  "news": []
+}
