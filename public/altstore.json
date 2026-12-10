@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.2.1",
-          "buildVersion": "7",
+          "version": "3.1.0",
+          "buildVersion": "4",
           "date": "2026-12-10",
-          "localizedDescription": "Sửa dứt điểm lỗi phát nhạc trên iOS qua LocalHybridAudioProxy, tối ưu tốc độ <1s và banner 1400px nét căng.",
+          "localizedDescription": "Sửa triệt để EQ, Vang, Bass Boost và 8D Audio trên iOS & Android; làm mượt MiniPlayer cuộn thu gọn; chuyển cảnh bìa nhạc 3D điện ảnh và làm đẹp Thư viện.",
           "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
-          "size": 9466582
+          "size": 9461407
         }
       ],
       "appPermissions": {

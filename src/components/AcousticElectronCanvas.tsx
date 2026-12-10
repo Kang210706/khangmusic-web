@@ -308,7 +308,7 @@ export function AcousticElectronCanvas() {
     const setupCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       isMobile = width < 768;
       activeElectrons = isMobile ? cfg.mobileElectrons : cfg.desktopElectrons;
 
@@ -678,18 +678,10 @@ export function AcousticElectronCanvas() {
     };
 
     // ------------------------------------------------------------------------
-    // 5. MAIN SMOOTH RENDER LOOP (60fps Desktop / 45fps Mobile)
+    // 5. MAIN 200FPS RENDER LOOP
     // ------------------------------------------------------------------------
     const render = (now: number) => {
-      const minFrameMs = isMobile ? 22 : 16.5;
-      const elapsedMs = now - lastTime;
-      if (elapsedMs < minFrameMs) {
-        if (!document.hidden) {
-          rafId = requestAnimationFrame(render);
-        }
-        return;
-      }
-      const dt = Math.min(elapsedMs / 1000, 0.05);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       elapsed += dt;
       beatTimer += dt;

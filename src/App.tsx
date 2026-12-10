@@ -4,7 +4,6 @@ import { Download, Github, Smartphone } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
-import { KhangBrandWordmark } from './components/KhangLogo';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
 
@@ -135,9 +134,17 @@ export function App() {
       {/* Acoustic Energy Engine (200fps, 3D Parallax, 2 Speakers, Wave Bridge, Electrons) */}
       <AcousticElectronCanvas />
 
-      {/* 1. HEADER ĐỒNG BỘ LOGO MOBILE/DESKTOP */}
+      {/* 1. HEADER TỐI GIẢN */}
       <header className="relative z-10 flex w-full max-w-4xl items-center justify-between">
-        <KhangBrandWordmark />
+        <div className="flex items-center gap-2.5">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8]/60 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.95)]" />
+          </span>
+          <span className="text-xs font-bold tracking-[0.22em] text-[#F0F9FF] sm:text-[13px]">
+            {siteConfig.brand.wordmark}
+          </span>
+        </div>
 
         <a
           href={siteConfig.brand.githubUrl}
@@ -157,7 +164,7 @@ export function App() {
         variants={CONTAINER_VARIANTS}
         initial="hidden"
         animate="visible"
-        className="relative z-10 my-auto flex w-full max-w-[720px] flex-col items-center py-6 text-center"
+        className="relative z-10 my-auto flex w-full max-w-[680px] flex-col items-center py-6 text-center"
       >
         {/* Dynamic WINDOWS DESKTOP Badge with 4 animated mini EQ bars */}
         <motion.div variants={ITEM_VARIANTS}>
@@ -200,43 +207,41 @@ export function App() {
           {siteConfig.brand.subtitle}
         </motion.p>
 
-        {/* Balanced 2-Tier Download CTAs: Windows (.exe) + Symmetrical Android / iOS */}
+        {/* Triple Centered Download CTAs: Windows (.exe), Android (.apk), iOS (.ipa) */}
         <motion.div
           variants={ITEM_VARIANTS}
-          className="mt-9 flex w-full max-w-[460px] flex-col items-center gap-3.5"
+          className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
         >
           <MagneticDownloadButton
             href={release.windowsUrl}
             isDirectFile={release.isDirectFile}
           />
 
-          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-            <motion.a
-              href={siteConfig.android.apkUrl}
-              download={siteConfig.android.fileName}
-              onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-[#090D16]/92 px-5 py-3.5 text-[#F0F9FF] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524]"
-            >
-              <Smartphone className="h-[18px] w-[18px] shrink-0 text-[#38BDF8]" />
-              <span className="text-[15.5px] font-bold tracking-tight">Android (.apk)</span>
-              <Download className="h-4 w-4 shrink-0 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
-            </motion.a>
+          <motion.a
+            href={siteConfig.android.apkUrl}
+            download={siteConfig.android.fileName}
+            onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="group inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#090D16]/90 px-7 py-4 text-[#F0F9FF] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524] sm:px-8 sm:py-[18px]"
+          >
+            <Smartphone className="h-5 w-5 text-[#38BDF8]" />
+            <span className="text-lg font-bold tracking-tight">Android (.apk)</span>
+            <Download className="h-5 w-5 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
+          </motion.a>
 
-            <motion.a
-              href={siteConfig.ios.ipaUrl}
-              download={siteConfig.ios.fileName}
-              onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-[#090D16]/92 px-5 py-3.5 text-[#F0F9FF] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524]"
-            >
-              <AppleIcon className="h-[18px] w-[18px] shrink-0 text-[#38BDF8]" />
-              <span className="text-[15.5px] font-bold tracking-tight">iOS (.ipa)</span>
-              <Download className="h-4 w-4 shrink-0 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
-            </motion.a>
-          </div>
+          <motion.a
+            href={siteConfig.ios.ipaUrl}
+            download={siteConfig.ios.fileName}
+            onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="group inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#090D16]/90 px-7 py-4 text-[#F0F9FF] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524] sm:px-8 sm:py-[18px]"
+          >
+            <AppleIcon className="h-5 w-5 text-[#38BDF8]" />
+            <span className="text-lg font-bold tracking-tight">iOS (.ipa)</span>
+            <Download className="h-5 w-5 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
+          </motion.a>
         </motion.div>
 
         {/* 3D Tilt + Spotlight Windows Install Guide */}

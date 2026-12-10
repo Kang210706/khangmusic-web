@@ -1,8 +1,8 @@
 {
-  "version": "3.2.1",
-  "buildNumber": 7,
+  "version": "3.1.0",
+  "buildNumber": 4,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Sửa dứt điểm lỗi không phát được nhạc trên iOS (proxy giữ nguyên User-Agent cho AVPlayer + chỉ gắn DSP tap khi bật hiệu ứng).\n- Nâng cấp banner trong giao diện Player lên ảnh bìa album 1400x1400 nét căng.\n- Giữ nguyên tốc độ load <1s và chất lượng âm thanh bitrate cao.",
+  "releaseNotes": "- Sửa triệt để EQ 10 dải tần, Hiệu ứng Vang, Tăng âm trầm và Âm thanh 8D tác động thực tế trên cả Android & iOS.\n- Làm mượt hiệu ứng cuộn thu gọn thanh MiniPlayer xuống góc dưới.\n- Nâng cấp chuyển cảnh bìa nhạc 3D điện ảnh + dải năng lượng phát sáng.\n- Làm đẹp giao diện Cài đặt & Thư viện (Bento Grid + thẻ Nhập Playlist nổi bật).",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
