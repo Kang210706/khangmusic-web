@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.1.0",
-          "buildVersion": "4",
+          "version": "3.1.1",
+          "buildVersion": "5",
           "date": "2026-12-10",
-          "localizedDescription": "Sửa triệt để EQ, Vang, Bass Boost và 8D Audio trên iOS & Android; làm mượt MiniPlayer cuộn thu gọn; chuyển cảnh bìa nhạc 3D điện ảnh và làm đẹp Thư viện.",
+          "localizedDescription": "Sửa triệt để lỗi đơ máy khi bấm phát nhạc trên iOS, tối ưu menu dưới mượt cho máy yếu và giữ nguyên DSP thực tế.",
           "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
-          "size": 9461407
+          "size": 9464643
         }
       ],
       "appPermissions": {

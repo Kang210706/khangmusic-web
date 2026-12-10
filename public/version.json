@@ -1,8 +1,8 @@
 {
-  "version": "3.1.0",
-  "buildNumber": 4,
+  "version": "3.1.1",
+  "buildNumber": 5,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Sửa triệt để EQ 10 dải tần, Hiệu ứng Vang, Tăng âm trầm và Âm thanh 8D tác động thực tế trên cả Android & iOS.\n- Làm mượt hiệu ứng cuộn thu gọn thanh MiniPlayer xuống góc dưới.\n- Nâng cấp chuyển cảnh bìa nhạc 3D điện ảnh + dải năng lượng phát sáng.\n- Làm đẹp giao diện Cài đặt & Thư viện (Bento Grid + thẻ Nhập Playlist nổi bật).",
+  "releaseNotes": "- Sửa triệt để lỗi đơ máy khi bấm phát nhạc trên iOS (CoreAudio lock-free DSP + async track loading).\n- Tối ưu thanh menu dưới mượt mà cho máy yếu (bỏ BackdropFilter gây giật, thêm pill nổi bật).\n- Tối ưu trang web nhẹ hơn với bố cục tải Windows / Android / iOS cân đối mà giữ nguyên toàn bộ hiệu ứng.",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
