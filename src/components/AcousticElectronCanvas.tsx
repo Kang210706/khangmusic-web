@@ -93,10 +93,11 @@ function bakeRadialSprite(
  * - Cầu sóng 2 dây mảnh trên Desktop (1 dây ngang nhẹ sau nút tải trên Mobile — không cắt chéo chữ)
  * - Lớp Center Reading Vignette tối mềm ở trung tâm tạo vùng thở sắc nét cho chữ
  */
-export function AcousticElectronCanvas() {
+export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    if (liteMode) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -237,7 +238,7 @@ export function AcousticElectronCanvas() {
     // ------------------------------------------------------------------------
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let isMobile = width < 768;
     let activeElectrons = isMobile ? cfg.mobileElectrons : cfg.desktopElectrons;
     const maxDist = cfg.connectionDistance; // 105px
@@ -681,6 +682,12 @@ export function AcousticElectronCanvas() {
     // 5. MAIN 200FPS RENDER LOOP
     // ------------------------------------------------------------------------
     const render = (now: number) => {
+      if (now - lastTime < 32) {
+        if (!document.hidden) {
+          rafId = requestAnimationFrame(render);
+        }
+        return;
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       elapsed += dt;
@@ -974,7 +981,20 @@ export function AcousticElectronCanvas() {
       window.removeEventListener('khangmusic:pulse', onCustomPulse);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [liteMode]);
+
+  if (liteMode) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(14, 165, 233, 0.14), rgba(5, 7, 11, 0) 70%), #05070B',
+        }}
+      />
+    );
+  }
 
   return (
     <canvas

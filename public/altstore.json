@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.3.0",
-          "buildVersion": "8",
+          "version": "3.5.0",
+          "buildVersion": "10",
           "date": "2026-12-10",
-          "localizedDescription": "Sửa lỗi đứng app khi phát nhạc trên iOS, nâng cấp EQ/Vang/8D Audio rõ rệt trên iOS & Android, và đồng bộ hiệu ứng chuyển bìa nhạc 3D theo thời lượng crossfade.",
+          "localizedDescription": "Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 trên Android & iOS, tối ưu tải nhạc <1s và giữ nguyên EQ/Vang/8D Audio tác động thực.",
           "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
-          "size": 9459845
+          "size": 9462806
         }
       ],
       "appPermissions": {

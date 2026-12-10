@@ -5,7 +5,7 @@
 @layer base {
   :root {
     --bg-obsidian: #05070B;
-    --bg-surface: #090D16;
+    --bg-surface: #0B1120;
     --accent-cyan: #38BDF8;
     --accent-blue: #0EA5E9;
     --ice-white: #F0F9FF;
@@ -38,40 +38,38 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Metallic White-to-Cyan Shimmer Title (Pure GPU background-position) */
-@keyframes metallic-shimmer {
-  0% {
-    background-position: 0% 50%;
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  50% {
-    background-position: 100% 50%;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  100% {
-    background-position: 0% 50%;
-  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .text-metallic-shimmer {
   background-image: linear-gradient(
     110deg,
     #ffffff 0%,
-    #e0f2fe 30%,
-    #38bdf8 50%,
-    #e0f2fe 70%,
-    #ffffff 100%
+    #e0f2fe 35%,
+    #38bdf8 55%,
+    #f0f9ff 100%
   );
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: metallic-shimmer 6s ease-in-out infinite;
 }
 
-/* Mini EQ bars inside WINDOWS DESKTOP badge */
 @keyframes eq-bar-bounce {
   0%,
   100% {
-    transform: scaleY(0.32);
+    transform: scaleY(0.35);
   }
   50% {
     transform: scaleY(1);
@@ -83,39 +81,20 @@
   animation: eq-bar-bounce 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Animated Conic Border Beam for Primary Download CTA (0% lag GPU transform) */
-@keyframes border-beam-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.lite-mode *,
+.lite-mode *::before,
+.lite-mode *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.08s !important;
 }
 
-.cta-beam-spinner {
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 260deg,
-    #0ea5e9 305deg,
-    #38bdf8 335deg,
-    #f0f9ff 355deg,
-    transparent 360deg
-  );
-  animation: border-beam-spin 3.2s linear infinite;
-}
-
-/* Diagonal Shine Sweep on CTA hover */
-@keyframes shine-sweep {
-  0% {
-    transform: translateX(-140%) skewX(-24deg);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  100% {
-    transform: translateX(260%) skewX(-24deg);
-  }
-}
-
-.group:hover .cta-shine-sweep {
-  animation: shine-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }

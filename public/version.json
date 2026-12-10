@@ -1,8 +1,8 @@
 {
-  "version": "3.3.0",
-  "buildNumber": 8,
+  "version": "3.5.0",
+  "buildNumber": 10,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Sửa triệt để lỗi đứng app khi phát nhạc trên iOS (proxy stream nội bộ + RT-safe MTAudioProcessingTap).\n- Nâng cấp EQ 10 dải tần, Hiệu ứng Vang (PreEq + PostEq) và 8D Audio (-24 dB sweep) tác động rõ rệt trên cả Android & iOS.\n- Đồng bộ hiệu ứng chuyển bìa nhạc 3D điện ảnh bắt đầu ngay từ lúc crossfade (ví dụ cài 10s hát đè thì hiệu ứng chạy trọn 10s).",
+  "releaseNotes": "- Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 (ưu tiên luồng full itag=18 & tự động khôi phục 403 trên cả Android và iOS).\n- Nâng cấp EQ 10 dải tần, Hiệu ứng Vang (Reverb) và 8D Audio tác động rõ rệt lên âm thanh thực.\n- Tối ưu tốc độ tải nhạc <1s và giao diện mượt mà trên máy yếu.",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"

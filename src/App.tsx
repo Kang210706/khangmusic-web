@@ -1,35 +1,35 @@
-import { useRef } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { Download, Github, Smartphone } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, Github, Smartphone, Sparkles, Zap } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
 
-const EASE_APPLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+interface MobileVersionInfo {
+  version: string;
+  buildNumber: number;
+  releaseDate: string;
+  releaseNotes: string;
+}
 
-const CONTAINER_VARIANTS = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const ITEM_VARIANTS = {
-  hidden: { opacity: 0, y: 18 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.55,
-      ease: EASE_APPLE,
-    },
-  },
-};
+function detectInitialLiteMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const saved = window.localStorage.getItem('khangmusic_lite_mode');
+    if (saved === '1') return true;
+    if (saved === '0') return false;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const lowCores =
+      typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+    const devMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    const lowRam = typeof devMem === 'number' && devMem <= 4;
+    const smallScreen = window.innerWidth < 768;
+    return Boolean(reducedMotion || lowCores || lowRam || smallScreen);
+  } catch {
+    return false;
+  }
+}
 
 function WindowsIcon({ className }: { className?: string }) {
   return (
@@ -47,210 +47,243 @@ function AppleIcon({ className }: { className?: string }) {
   );
 }
 
-/**
- * Nút tải Windows (.exe) trung tâm duy nhất:
- * - Hút từ tính nhẹ (±6px) theo con trỏ bằng Framer Motion spring
- * - Viền ánh sáng chạy vòng quanh (Animated Conic Border Beam)
- * - Vệt sáng lướt chéo (Shine Sweep) khi hover + phản hồi Shockwave Burst khi bấm
- */
-function MagneticDownloadButton({
-  href,
-  isDirectFile,
-}: {
-  href: string;
-  isDirectFile: boolean;
-}) {
-  const btnRef = useRef<HTMLAnchorElement | null>(null);
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, { stiffness: 280, damping: 20, mass: 0.4 });
-  const springY = useSpring(rawY, { stiffness: 280, damping: 20, mass: 0.4 });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const rect = btnRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-    const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-    rawX.set(Math.max(-6, Math.min(6, dx * 6)));
-    rawY.set(Math.max(-6, Math.min(6, dy * 6)));
-  };
-
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-  };
-
-  const handleClick = () => {
-    window.dispatchEvent(new CustomEvent('khangmusic:pulse'));
-  };
-
-  return (
-    <motion.a
-      ref={btnRef}
-      href={href}
-      target={isDirectFile ? undefined : '_blank'}
-      rel={isDirectFile ? undefined : 'noreferrer'}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={handleClick}
-      style={{ x: springX, y: springY }}
-      whileTap={{ scale: 0.96 }}
-      className="group relative inline-flex items-center justify-center rounded-2xl p-[1.5px] shadow-[0_18px_54px_-12px_rgba(56,189,248,0.48)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-    >
-      {/* Animated Conic Border Beam */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
-      >
-        <span className="cta-beam-spinner absolute -inset-[120%] block" />
-      </span>
-
-      {/* Crisp Button Surface */}
-      <span className="relative flex items-center gap-3.5 overflow-hidden rounded-[14.5px] bg-[#F0F9FF] px-8 py-4 text-[#05070B] transition-colors duration-200 group-hover:bg-white sm:px-10 sm:py-[18px]">
-        {/* Diagonal Shine Sweep */}
-        <span
-          aria-hidden="true"
-          className="cta-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-sky-300/60 to-transparent opacity-0 group-hover:opacity-100"
-        />
-
-        <WindowsIcon className="relative z-10 h-5 w-5 text-[#0EA5E9]" />
-        <span className="relative z-10 text-lg font-bold tracking-tight">
-          Windows (.exe)
-        </span>
-        <Download className="relative z-10 h-5 w-5 stroke-[2.4] text-[#0EA5E9] transition-transform duration-200 group-hover:translate-y-0.5" />
-      </span>
-    </motion.a>
-  );
-}
-
 export function App() {
   const release = useGitHubReleases();
+  const [liteMode, setLiteMode] = useState<boolean>(detectInitialLiteMode);
+  const [mobileInfo, setMobileInfo] = useState<MobileVersionInfo | null>(null);
+  const [showNotes, setShowNotes] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/version.json', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: MobileVersionInfo | null) => {
+        if (active && data?.version) {
+          setMobileInfo(data);
+        }
+      })
+      .catch(() => {
+        // Ignore offline/network errors
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleLiteMode = () => {
+    setLiteMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('khangmusic_lite_mode', next ? '1' : '0');
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+  };
+
+  const triggerPulse = () => {
+    if (!liteMode) {
+      window.dispatchEvent(new CustomEvent('khangmusic:pulse'));
+    }
+  };
+
+  const mobileBadge = mobileInfo?.version ? `v${mobileInfo.version}` : 'Mới nhất';
+  const windowsBadge = release.version ? release.version : 'Mới nhất';
 
   return (
     <div
-      className="relative flex min-h-[100dvh] flex-col items-center justify-between px-4 py-5 sm:px-6 sm:py-7"
+      className={`relative flex min-h-[100dvh] flex-col items-center justify-between px-4 py-5 sm:px-6 sm:py-7 ${
+        liteMode ? 'lite-mode' : ''
+      }`}
       style={{ touchAction: 'pan-y' }}
     >
-      {/* Acoustic Energy Engine (200fps, 3D Parallax, 2 Speakers, Wave Bridge, Electrons) */}
-      <AcousticElectronCanvas />
+      <AcousticElectronCanvas liteMode={liteMode} />
 
-      {/* 1. HEADER TỐI GIẢN */}
-      <header className="relative z-10 flex w-full max-w-4xl items-center justify-between">
+      {/* 1. HEADER */}
+      <header className="relative z-10 flex w-full max-w-4xl items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8]/60 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.95)]" />
+            {!liteMode && (
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8]/60 opacity-75" />
+            )}
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.85)]" />
           </span>
           <span className="text-xs font-bold tracking-[0.22em] text-[#F0F9FF] sm:text-[13px]">
             {siteConfig.brand.wordmark}
           </span>
         </div>
 
-        <a
-          href={siteConfig.brand.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="GitHub Repository"
-          title="Xem mã nguồn & phát hành trên GitHub"
-          className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#080C14]/88 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-all duration-200 hover:border-sky-400/50 hover:text-white hover:shadow-[0_0_20px_-6px_rgba(56,189,248,0.55)]"
-        >
-          <Github className="h-3.5 w-3.5 text-[#38BDF8]" />
-          <span>GitHub</span>
-        </a>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLiteMode}
+            title={liteMode ? 'Bật hiệu ứng nền' : 'Bật chế độ nhẹ cho máy yếu'}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              liteMode
+                ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                : 'border-white/15 bg-[#0B1120]/90 text-slate-300 hover:border-sky-400/50 hover:text-white'
+            }`}
+          >
+            <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>{liteMode ? 'Chế độ nhẹ: Bật' : 'Chế độ nhẹ'}</span>
+          </button>
+
+          <a
+            href={siteConfig.brand.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub Repository"
+            title="Xem mã nguồn & phát hành trên GitHub"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1120]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+          >
+            <Github className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>GitHub</span>
+          </a>
+        </div>
       </header>
 
-      {/* 2. KHỐI TRUNG TÂM DUY NHẤT */}
-      <motion.main
-        variants={CONTAINER_VARIANTS}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 my-auto flex w-full max-w-[680px] flex-col items-center py-6 text-center"
-      >
-        {/* Dynamic WINDOWS DESKTOP Badge with 4 animated mini EQ bars */}
-        <motion.div variants={ITEM_VARIANTS}>
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300">
-            <span className="flex h-3 items-end gap-[2.5px]" aria-hidden="true">
-              <span
-                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
-                style={{ animationDelay: '0ms' }}
-              />
-              <span
-                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#67E8F9]"
-                style={{ animationDelay: '180ms' }}
-              />
-              <span
-                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
-                style={{ animationDelay: '340ms' }}
-              />
-              <span
-                className="animate-eq-bar h-full w-[2px] rounded-full bg-[#0EA5E9]"
-                style={{ animationDelay: '110ms' }}
-              />
-            </span>
-            <span>{siteConfig.brand.badge}</span>
+      {/* 2. MAIN CENTER CONTENT */}
+      <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-4xl flex-col items-center py-8 text-center">
+        {/* Badge */}
+        <span className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300">
+          <span className="flex h-3 items-end gap-[2.5px]" aria-hidden="true">
+            <span
+              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
+              style={{ animationDelay: '0ms' }}
+            />
+            <span
+              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#67E8F9]"
+              style={{ animationDelay: '180ms' }}
+            />
+            <span
+              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
+              style={{ animationDelay: '340ms' }}
+            />
           </span>
-        </motion.div>
+          <span>{siteConfig.brand.badge}</span>
+        </span>
 
-        {/* Metallic Shimmer Brand Title */}
-        <motion.h1
-          variants={ITEM_VARIANTS}
-          className="text-metallic-shimmer mt-5 text-5xl font-extrabold tracking-tight drop-shadow-[0_0_36px_rgba(56,189,248,0.4)] sm:text-6xl md:text-7xl"
-        >
+        {/* Title */}
+        <h1 className="text-metallic-shimmer mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
           {siteConfig.brand.title}
-        </motion.h1>
+        </h1>
 
-        {/* Concise 1-line Subtitle */}
-        <motion.p
-          variants={ITEM_VARIANTS}
-          className="mt-4 text-base text-slate-300 sm:text-lg"
-        >
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {siteConfig.brand.subtitle}
-        </motion.p>
+        </p>
 
-        {/* Triple Centered Download CTAs: Windows (.exe), Android (.apk), iOS (.ipa) */}
-        <motion.div
-          variants={ITEM_VARIANTS}
-          className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-        >
-          <MagneticDownloadButton
+        {/* Optional Changelog Pill */}
+        {mobileInfo?.releaseNotes && (
+          <div className="mt-4 w-full max-w-xl">
+            <button
+              type="button"
+              onClick={() => setShowNotes((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-[#0B1120]/90 px-3.5 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/50"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <span>
+                Mobile {mobileBadge} ({mobileInfo.releaseDate}) • {showNotes ? 'Ẩn chi tiết' : 'Xem có gì mới'}
+              </span>
+            </button>
+            {showNotes && (
+              <div className="mt-2.5 whitespace-pre-line rounded-xl border border-white/10 bg-[#0B1120]/95 p-3.5 text-left text-xs leading-relaxed text-slate-300">
+                {mobileInfo.releaseNotes}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Clean 3-Card Platform Download Grid */}
+        <div className="mt-8 grid w-full grid-cols-1 gap-3.5 sm:grid-cols-3">
+          {/* Windows Card (Primary) */}
+          <a
             href={release.windowsUrl}
-            isDirectFile={release.isDirectFile}
-          />
+            target={release.isDirectFile ? undefined : '_blank'}
+            rel={release.isDirectFile ? undefined : 'noreferrer'}
+            onClick={triggerPulse}
+            className="group flex flex-col justify-between rounded-2xl border border-sky-400/50 bg-gradient-to-b from-sky-400/15 to-[#0B1120] p-5 text-left shadow-lg shadow-sky-950/30 transition-colors hover:border-sky-300"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/20 text-[#38BDF8]">
+                <WindowsIcon className="h-5 w-5" />
+              </div>
+              <span className="rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-200">
+                {windowsBadge}
+              </span>
+            </div>
 
-          <motion.a
+            <div className="mt-4">
+              <h2 className="text-base font-bold text-white">Windows Desktop</h2>
+              <p className="mt-0.5 text-xs text-slate-300">Trình cài đặt .exe • 64-bit</p>
+            </div>
+
+            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-2.5 text-sm font-bold text-[#05070B] transition-colors group-hover:bg-white">
+              <Download className="h-4 w-4 text-[#0EA5E9]" />
+              <span>Tải xuống (.exe)</span>
+            </div>
+          </a>
+
+          {/* Android Card */}
+          <a
             href={siteConfig.android.apkUrl}
             download={siteConfig.android.fileName}
-            onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.96 }}
-            className="group inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#090D16]/90 px-7 py-4 text-[#F0F9FF] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524] sm:px-8 sm:py-[18px]"
+            onClick={triggerPulse}
+            className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1120]/95 p-5 text-left shadow-lg shadow-black/40 transition-colors hover:border-sky-400/50"
           >
-            <Smartphone className="h-5 w-5 text-[#38BDF8]" />
-            <span className="text-lg font-bold tracking-tight">Android (.apk)</span>
-            <Download className="h-5 w-5 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
-          </motion.a>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#38BDF8]">
+                <Smartphone className="h-5 w-5" />
+              </div>
+              <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
+                {mobileBadge}
+              </span>
+            </div>
 
-          <motion.a
+            <div className="mt-4">
+              <h2 className="text-base font-bold text-white">Android</h2>
+              <p className="mt-0.5 text-xs text-slate-400">Gói cài đặt trực tiếp .apk</p>
+            </div>
+
+            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
+              <Download className="h-4 w-4 text-[#38BDF8]" />
+              <span>Tải xuống (.apk)</span>
+            </div>
+          </a>
+
+          {/* iOS Card */}
+          <a
             href={siteConfig.ios.ipaUrl}
             download={siteConfig.ios.fileName}
-            onClick={() => window.dispatchEvent(new CustomEvent('khangmusic:pulse'))}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.96 }}
-            className="group inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#090D16]/90 px-7 py-4 text-[#F0F9FF] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.8)] transition-colors duration-200 hover:border-sky-400/50 hover:bg-[#0E1524] sm:px-8 sm:py-[18px]"
+            onClick={triggerPulse}
+            className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1120]/95 p-5 text-left shadow-lg shadow-black/40 transition-colors hover:border-sky-400/50"
           >
-            <AppleIcon className="h-5 w-5 text-[#38BDF8]" />
-            <span className="text-lg font-bold tracking-tight">iOS (.ipa)</span>
-            <Download className="h-5 w-5 stroke-[2.2] text-slate-300 transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-[#38BDF8]" />
-          </motion.a>
-        </motion.div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#38BDF8]">
+                <AppleIcon className="h-5 w-5" />
+              </div>
+              <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
+                {mobileBadge}
+              </span>
+            </div>
 
-        {/* 3D Tilt + Spotlight Windows Install Guide */}
-        <motion.div variants={ITEM_VARIANTS} className="w-full">
-          <InstallGuidePanel />
-        </motion.div>
-      </motion.main>
+            <div className="mt-4">
+              <h2 className="text-base font-bold text-white">iOS / iPadOS</h2>
+              <p className="mt-0.5 text-xs text-slate-400">File .ipa • AltStore / SideStore</p>
+            </div>
 
-      {/* 3. FOOTER LIÊN HỆ TINH GỌN */}
+            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
+              <Download className="h-4 w-4 text-[#38BDF8]" />
+              <span>Tải xuống (.ipa)</span>
+            </div>
+          </a>
+        </div>
+
+        {/* Clean Tabbed Install Guide */}
+        <InstallGuidePanel />
+      </main>
+
+      {/* 3. FOOTER */}
       <Footer />
     </div>
   );
