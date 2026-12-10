@@ -1,8 +1,8 @@
 {
-  "version": "3.2.0",
-  "buildNumber": 6,
+  "version": "3.2.1",
+  "buildNumber": 7,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Nâng cấp chất lượng âm thanh chuẩn phòng thu (Opus/AAC bitrate cao nhất từ adaptiveFormats, vẫn giữ tốc độ tải <1s).\n- Làm nét căng banner & ảnh bìa trên mọi nguồn (1400px / maxresdefault / t1080x1080).\n- Đồng bộ logo Khang Music trên web và bổ sung hướng dẫn 3 nền tảng (bao gồm hướng dẫn iOS SideStore + Local VPN + Shortcuts tự gia hạn mỗi đêm).",
+  "releaseNotes": "- Sửa dứt điểm lỗi không phát được nhạc trên iOS (proxy giữ nguyên User-Agent cho AVPlayer + chỉ gắn DSP tap khi bật hiệu ứng).\n- Nâng cấp banner trong giao diện Player lên ảnh bìa album 1400x1400 nét căng.\n- Giữ nguyên tốc độ load <1s và chất lượng âm thanh bitrate cao.",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
