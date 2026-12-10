@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.1.1",
-          "buildVersion": "5",
+          "version": "3.2.0",
+          "buildVersion": "6",
           "date": "2026-12-10",
-          "localizedDescription": "Sửa triệt để lỗi đơ máy khi bấm phát nhạc trên iOS, tối ưu menu dưới mượt cho máy yếu và giữ nguyên DSP thực tế.",
+          "localizedDescription": "Nâng cấp chất lượng âm thanh bitrate cao (<1s) và làm nét căng ảnh bìa 1400px.",
           "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
-          "size": 9464643
+          "size": 9462768
         }
       ],
       "appPermissions": {

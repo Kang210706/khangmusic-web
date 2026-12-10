@@ -1,8 +1,8 @@
 {
-  "version": "3.1.1",
-  "buildNumber": 5,
+  "version": "3.2.0",
+  "buildNumber": 6,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Sửa triệt để lỗi đơ máy khi bấm phát nhạc trên iOS (CoreAudio lock-free DSP + async track loading).\n- Tối ưu thanh menu dưới mượt mà cho máy yếu (bỏ BackdropFilter gây giật, thêm pill nổi bật).\n- Tối ưu trang web nhẹ hơn với bố cục tải Windows / Android / iOS cân đối mà giữ nguyên toàn bộ hiệu ứng.",
+  "releaseNotes": "- Nâng cấp chất lượng âm thanh chuẩn phòng thu (Opus/AAC bitrate cao nhất từ adaptiveFormats, vẫn giữ tốc độ tải <1s).\n- Làm nét căng banner & ảnh bìa trên mọi nguồn (1400px / maxresdefault / t1080x1080).\n- Đồng bộ logo Khang Music trên web và bổ sung hướng dẫn 3 nền tảng (bao gồm hướng dẫn iOS SideStore + Local VPN + Shortcuts tự gia hạn mỗi đêm).",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"

@@ -4,6 +4,7 @@ import { Download, Github, Smartphone } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
+import { KhangBrandWordmark } from './components/KhangLogo';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
 
@@ -134,17 +135,9 @@ export function App() {
       {/* Acoustic Energy Engine (200fps, 3D Parallax, 2 Speakers, Wave Bridge, Electrons) */}
       <AcousticElectronCanvas />
 
-      {/* 1. HEADER TỐI GIẢN */}
+      {/* 1. HEADER ĐỒNG BỘ LOGO MOBILE/DESKTOP */}
       <header className="relative z-10 flex w-full max-w-4xl items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8]/60 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_14px_rgba(56,189,248,0.95)]" />
-          </span>
-          <span className="text-xs font-bold tracking-[0.22em] text-[#F0F9FF] sm:text-[13px]">
-            {siteConfig.brand.wordmark}
-          </span>
-        </div>
+        <KhangBrandWordmark />
 
         <a
           href={siteConfig.brand.githubUrl}
@@ -164,7 +157,7 @@ export function App() {
         variants={CONTAINER_VARIANTS}
         initial="hidden"
         animate="visible"
-        className="relative z-10 my-auto flex w-full max-w-[680px] flex-col items-center py-6 text-center"
+        className="relative z-10 my-auto flex w-full max-w-[720px] flex-col items-center py-6 text-center"
       >
         {/* Dynamic WINDOWS DESKTOP Badge with 4 animated mini EQ bars */}
         <motion.div variants={ITEM_VARIANTS}>
