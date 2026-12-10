@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.0.0",
-          "buildVersion": "3",
+          "version": "3.1.0",
+          "buildVersion": "4",
           "date": "2026-12-10",
-          "localizedDescription": "Hỗ trợ DSP thực thụ trên iOS (EQ 10 dải tần, Vang, Tăng âm trầm, 8D, Khuếch đại), chuyển đổi ngôn ngữ Việt/Anh và loại bỏ chú thích tiếng Anh thừa.",
+          "localizedDescription": "Sửa triệt để EQ, Vang, Bass Boost và 8D Audio trên iOS & Android; làm mượt MiniPlayer cuộn thu gọn; chuyển cảnh bìa nhạc 3D điện ảnh và làm đẹp Thư viện.",
           "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
-          "size": 9444178
+          "size": 9461407
         }
       ],
       "appPermissions": {

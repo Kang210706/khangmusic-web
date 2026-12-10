@@ -1,8 +1,8 @@
 {
-  "version": "3.0.0",
-  "buildNumber": 3,
+  "version": "3.1.0",
+  "buildNumber": 4,
   "releaseDate": "2026-12-10",
-  "releaseNotes": "- Hỗ trợ DSP thực thụ trên iOS (Equalizer 10 dải tần, Hiệu ứng Vang, Tăng âm trầm, 8D, Khuếch đại).\n- Hỗ trợ chuyển đổi ngôn ngữ Tiếng Việt / English.\n- Loại bỏ chú thích tiếng Anh thừa và chữ Android Native.",
+  "releaseNotes": "- Sửa triệt để EQ 10 dải tần, Hiệu ứng Vang, Tăng âm trầm và Âm thanh 8D tác động thực tế trên cả Android & iOS.\n- Làm mượt hiệu ứng cuộn thu gọn thanh MiniPlayer xuống góc dưới.\n- Nâng cấp chuyển cảnh bìa nhạc 3D điện ảnh + dải năng lượng phát sáng.\n- Làm đẹp giao diện Cài đặt & Thư viện (Bento Grid + thẻ Nhập Playlist nổi bật).",
   "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
   "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
