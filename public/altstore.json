@@ -22,7 +22,7 @@
           "buildVersion": "10",
           "date": "2026-12-10",
           "localizedDescription": "Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 trên Android & iOS, tối ưu tải nhạc <1s và giữ nguyên EQ/Vang/8D Audio tác động thực.",
-          "downloadURL": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
+          "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
           "size": 9462806
         }
       ],

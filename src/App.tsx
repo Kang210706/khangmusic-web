@@ -1,16 +1,39 @@
 import { useEffect, useState } from 'react';
-import { Download, Github, Smartphone, Zap } from 'lucide-react';
+import { track } from '@vercel/analytics';
+import { Check, Copy, Download, Github, Smartphone, Zap } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
+import { AppShowcase } from './components/AppShowcase';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
+
+type UserPlatform = 'windows' | 'android' | 'ios';
 
 interface MobileVersionInfo {
   version: string;
   buildNumber: number;
   releaseDate: string;
   releaseNotes: string;
+  androidUrl?: string;
+  androidSize?: number;
+  androidSha256?: string;
+  iosUrl?: string;
+  iosSize?: number;
+  iosSha256?: string;
+}
+
+function detectUserPlatform(): UserPlatform {
+  if (typeof navigator === 'undefined') return 'windows';
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) return 'android';
+  if (
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  ) {
+    return 'ios';
+  }
+  return 'windows';
 }
 
 function detectInitialLiteMode(): boolean {
@@ -23,6 +46,27 @@ function detectInitialLiteMode(): boolean {
   } catch {
     return false;
   }
+}
+
+function formatBytes(bytes?: number | null): string | null {
+  if (!bytes || bytes <= 0) return null;
+  const mb = bytes / (1024 * 1024);
+  return `${mb.toFixed(1)} MB`;
+}
+
+function formatDateVi(iso?: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const dd = String(parsed.getDate()).padStart(2, '0');
+  const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+  const yyyy = parsed.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function shortSha(sha?: string | null): string | null {
+  if (!sha || sha.length < 12) return null;
+  return `${sha.slice(0, 6)}…${sha.slice(-4)}`;
 }
 
 function WindowsIcon({ className }: { className?: string }) {
@@ -41,10 +85,53 @@ function AppleIcon({ className }: { className?: string }) {
   );
 }
 
+interface DownloadCardMeta {
+  sizeLabel: string | null;
+  dateLabel: string | null;
+  sha256: string | null;
+}
+
+function ShaCopyBadge({
+  sha256,
+  copied,
+  onCopy,
+}: {
+  sha256: string;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onCopy();
+      }}
+      title={`Sao chép SHA-256: ${sha256}`}
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-200"
+    >
+      {copied ? (
+        <>
+          <Check className="h-2.5 w-2.5 text-emerald-400" />
+          <span className="text-emerald-300">Đã chép SHA</span>
+        </>
+      ) : (
+        <>
+          <Copy className="h-2.5 w-2.5" />
+          <span>{shortSha(sha256)}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
 export function App() {
   const release = useGitHubReleases();
+  const [userPlatform] = useState<UserPlatform>(detectUserPlatform);
   const [liteMode, setLiteMode] = useState<boolean>(detectInitialLiteMode);
   const [mobileInfo, setMobileInfo] = useState<MobileVersionInfo | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -75,14 +162,71 @@ export function App() {
     });
   };
 
-  const triggerPulse = () => {
+  const handleDownloadClick = (platform: UserPlatform) => {
     if (!liteMode) {
       window.dispatchEvent(new CustomEvent('khangmusic:pulse'));
     }
+    try {
+      track('download', { platform });
+    } catch {
+      // Ignore analytics errors
+    }
   };
 
-  const mobileBadge = mobileInfo?.version ? `v${mobileInfo.version}` : 'Mới nhất';
+  const handleCopySha = async (key: string, sha: string) => {
+    try {
+      await navigator.clipboard.writeText(sha);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
+  const mobileVersion = mobileInfo?.version || siteConfig.android.fallbackVersion;
+  const mobileBadge = `v${mobileVersion}`;
   const windowsBadge = release.version ? release.version : 'Mới nhất';
+
+  const winMeta: DownloadCardMeta = {
+    sizeLabel: formatBytes(release.sizeBytes),
+    dateLabel: formatDateVi(release.publishedAt),
+    sha256: release.sha256,
+  };
+
+  const androidMeta: DownloadCardMeta = {
+    sizeLabel: formatBytes(mobileInfo?.androidSize ?? siteConfig.android.fallbackSizeBytes),
+    dateLabel: formatDateVi(mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate),
+    sha256: mobileInfo?.androidSha256 ?? siteConfig.android.fallbackSha256,
+  };
+
+  const iosMeta: DownloadCardMeta = {
+    sizeLabel: formatBytes(mobileInfo?.iosSize ?? siteConfig.ios.fallbackSizeBytes),
+    dateLabel: formatDateVi(mobileInfo?.releaseDate ?? siteConfig.ios.fallbackDate),
+    sha256: mobileInfo?.iosSha256 ?? siteConfig.ios.fallbackSha256,
+  };
+
+  const androidUrl = mobileInfo?.androidUrl || siteConfig.android.apkUrl;
+  const iosUrl = mobileInfo?.iosUrl || siteConfig.ios.ipaUrl;
+
+  const renderCardMeta = (key: string, meta: DownloadCardMeta) => {
+    const parts = [meta.sizeLabel, meta.dateLabel].filter(Boolean).join(' • ');
+    return (
+      <div className="mt-3 flex min-h-[22px] flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span className="tabular-nums">{parts || 'Bản phát hành chính thức'}</span>
+        {meta.sha256 && (
+          <ShaCopyBadge
+            sha256={meta.sha256}
+            copied={copiedKey === key}
+            onCopy={() => handleCopySha(key, meta.sha256!)}
+          />
+        )}
+      </div>
+    );
+  };
+
+  const isWin = userPlatform === 'windows';
+  const isAndroid = userPlatform === 'android';
+  const isIos = userPlatform === 'ios';
 
   return (
     <div
@@ -138,7 +282,7 @@ export function App() {
         </div>
       </header>
 
-      {/* 2. MAIN HERO & DOWNLOAD GRID */}
+      {/* 2. MAIN HERO, DOWNLOAD GRID, SHOWCASE & INSTALL GUIDE */}
       <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
         {/* Synced App Squircle Emblem */}
         <div className="relative mb-5">
@@ -172,7 +316,7 @@ export function App() {
           <span>{siteConfig.brand.badge}</span>
         </span>
 
-        {/* Title */}
+        {/* Animated Gradient Brand Title */}
         <h1 className="text-metallic-shimmer mt-4 text-4xl font-extrabold tracking-tight drop-shadow-[0_0_32px_rgba(56,189,248,0.38)] sm:text-6xl">
           {siteConfig.brand.title}
         </h1>
@@ -181,105 +325,198 @@ export function App() {
           {siteConfig.brand.subtitle}
         </p>
 
-        {/* Elevated 3-Platform Bento Download Grid */}
+        {/* Elevated 3-Platform Bento Download Grid (auto-highlights user's device) */}
         <div className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
-          {/* Windows Card (Featured) */}
+          {/* Windows Card */}
           <a
             href={release.windowsUrl}
             target={release.isDirectFile ? undefined : '_blank'}
             rel={release.isDirectFile ? undefined : 'noreferrer'}
-            onClick={triggerPulse}
-            className="studio-card group flex flex-col justify-between border-sky-400/40 bg-gradient-to-b from-sky-500/[0.14] via-[#0B1120] to-[#080C16] p-6 text-left"
+            onClick={() => handleDownloadClick('windows')}
+            className={`studio-card group flex flex-col justify-between p-6 text-left ${
+              isWin
+                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
+                : ''
+            }`}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/80 to-transparent"
+              className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
+                isWin ? 'via-sky-400/85' : 'via-white/25'
+              } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/15 text-[#38BDF8]">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
+                  isWin
+                    ? 'border-sky-400/35 bg-sky-400/15'
+                    : 'border-white/10 bg-white/[0.06]'
+                }`}
+              >
                 <WindowsIcon className="h-5 w-5" />
               </div>
-              <span className="rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-200">
-                {windowsBadge}
-              </span>
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {isWin && (
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                    Thiết bị của bạn
+                  </span>
+                )}
+                <span className="rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-200">
+                  {windowsBadge}
+                </span>
+              </div>
             </div>
 
             <div className="mt-5">
               <h2 className="text-lg font-bold text-white">Windows Desktop</h2>
-              <p className="mt-1 text-xs text-slate-300">Trình cài đặt .exe • Windows 10/11 (64-bit)</p>
+              <p className="mt-1 text-xs text-slate-300">
+                Trình cài đặt .exe • Windows 10/11 (64-bit)
+              </p>
+              {renderCardMeta('win', winMeta)}
             </div>
 
-            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-3 text-sm font-bold text-[#05070B] shadow-md transition-colors group-hover:bg-white">
-              <Download className="h-4 w-4 text-[#0EA5E9]" />
+            <div
+              className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
+                isWin
+                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+              }`}
+            >
+              <Download
+                className={`h-4 w-4 ${isWin ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`}
+              />
               <span>Tải cho Windows</span>
             </div>
           </a>
 
           {/* Android Card */}
           <a
-            href={siteConfig.android.apkUrl}
+            href={androidUrl}
             download={siteConfig.android.fileName}
-            onClick={triggerPulse}
-            className="studio-card group flex flex-col justify-between p-6 text-left"
+            onClick={() => handleDownloadClick('android')}
+            className={`studio-card group flex flex-col justify-between p-6 text-left ${
+              isAndroid
+                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
+                : ''
+            }`}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+              className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
+                isAndroid ? 'via-sky-400/85' : 'via-white/25'
+              } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#38BDF8]">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
+                  isAndroid
+                    ? 'border-sky-400/35 bg-sky-400/15'
+                    : 'border-white/10 bg-white/[0.06]'
+                }`}
+              >
                 <Smartphone className="h-5 w-5" />
               </div>
-              <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
-                {mobileBadge}
-              </span>
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {isAndroid && (
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                    Thiết bị của bạn
+                  </span>
+                )}
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
+                  {mobileBadge}
+                </span>
+              </div>
             </div>
 
             <div className="mt-5">
               <h2 className="text-lg font-bold text-white">Android</h2>
-              <p className="mt-1 text-xs text-slate-400">Gói cài đặt trực tiếp .apk • Android 8.0+</p>
+              <p className="mt-1 text-xs text-slate-400">
+                Gói cài đặt trực tiếp .apk • Android 8.0+
+              </p>
+              {renderCardMeta('android', androidMeta)}
             </div>
 
-            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
-              <Download className="h-4 w-4 text-[#38BDF8]" />
+            <div
+              className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
+                isAndroid
+                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+              }`}
+            >
+              <Download
+                className={`h-4 w-4 ${isAndroid ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`}
+              />
               <span>Tải cho Android</span>
             </div>
           </a>
 
           {/* iOS Card */}
           <a
-            href={siteConfig.ios.ipaUrl}
+            href={iosUrl}
             download={siteConfig.ios.fileName}
-            onClick={triggerPulse}
-            className="studio-card group flex flex-col justify-between p-6 text-left"
+            onClick={() => handleDownloadClick('ios')}
+            className={`studio-card group flex flex-col justify-between p-6 text-left ${
+              isIos
+                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
+                : ''
+            }`}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+              className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
+                isIos ? 'via-sky-400/85' : 'via-white/25'
+              } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#38BDF8]">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
+                  isIos
+                    ? 'border-sky-400/35 bg-sky-400/15'
+                    : 'border-white/10 bg-white/[0.06]'
+                }`}
+              >
                 <AppleIcon className="h-5 w-5" />
               </div>
-              <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
-                {mobileBadge}
-              </span>
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {isIos && (
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                    Thiết bị của bạn
+                  </span>
+                )}
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
+                  {mobileBadge}
+                </span>
+              </div>
             </div>
 
             <div className="mt-5">
               <h2 className="text-lg font-bold text-white">iOS / iPadOS</h2>
-              <p className="mt-1 text-xs text-slate-400">File .ipa • AltStore / SideStore</p>
+              <p className="mt-1 text-xs text-slate-400">
+                File .ipa • AltStore / SideStore
+              </p>
+              {renderCardMeta('ios', iosMeta)}
             </div>
 
-            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
-              <Download className="h-4 w-4 text-[#38BDF8]" />
+            <div
+              className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
+                isIos
+                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+              }`}
+            >
+              <Download
+                className={`h-4 w-4 ${isIos ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`}
+              />
               <span>Tải cho iOS</span>
             </div>
           </a>
         </div>
 
+        {/* App Screenshot Showcase */}
+        <AppShowcase defaultMode={userPlatform === 'windows' ? 'desktop' : 'mobile'} />
+
         {/* Tabbed Install Guide */}
-        <InstallGuidePanel />
+        <InstallGuidePanel defaultTab={userPlatform} />
       </main>
 
       {/* 3. FOOTER */}

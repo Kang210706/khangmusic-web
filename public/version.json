@@ -3,7 +3,11 @@
   "buildNumber": 10,
   "releaseDate": "2026-12-10",
   "releaseNotes": "- Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 (ưu tiên luồng full itag=18 & tự động khôi phục 403 trên cả Android và iOS).\n- Nâng cấp EQ 10 dải tần, Hiệu ứng Vang (Reverb) và 8D Audio tác động rõ rệt lên âm thanh thực.\n- Tối ưu tốc độ tải nhạc <1s và giao diện mượt mà trên máy yếu.",
-  "androidUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic.apk",
-  "iosUrl": "https://khangmusic-web.vercel.app/downloads/KhangMusic-iOS.ipa",
+  "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
+  "androidSize": 64935330,
+  "androidSha256": "179583b1ea1fac800abd14cd995263d88580fa5b75dfb917192b44b81f697956",
+  "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
+  "iosSize": 9462806,
+  "iosSha256": "8b4eca416c3c2d96d0171692568249c585411011f403a52acb770246bfe82660",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }

@@ -5,11 +5,16 @@ export interface WindowsReleaseInfo {
   version: string;
   windowsUrl: string;
   isDirectFile: boolean;
+  sizeBytes: number | null;
+  publishedAt: string | null;
+  sha256: string | null;
 }
 
 interface GitHubAsset {
   name: string;
   browser_download_url: string;
+  size?: number;
+  digest?: string | null;
 }
 
 interface GitHubRelease {
@@ -22,7 +27,7 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-const CACHE_KEY = 'khang_music_win_release_v4';
+const CACHE_KEY = 'khang_music_win_release_v5';
 
 function applyOverrides(data: WindowsReleaseInfo): WindowsReleaseInfo {
   const o = siteConfig.github.manualOverrides;
@@ -30,6 +35,9 @@ function applyOverrides(data: WindowsReleaseInfo): WindowsReleaseInfo {
     version: o.version || data.version,
     windowsUrl: o.windowsUrl || data.windowsUrl,
     isDirectFile: o.windowsUrl ? true : data.isDirectFile,
+    sizeBytes: data.sizeBytes ?? null,
+    publishedAt: data.publishedAt ?? null,
+    sha256: data.sha256 ?? null,
   };
 }
 
@@ -38,6 +46,9 @@ function getFallback(): WindowsReleaseInfo {
     version: siteConfig.fallback.version,
     windowsUrl: siteConfig.fallback.windowsUrl,
     isDirectFile: false,
+    sizeBytes: null,
+    publishedAt: null,
+    sha256: null,
   });
 }
 
@@ -65,11 +76,13 @@ function pickBestExeAsset(assets?: GitHubAsset[]): GitHubAsset | undefined {
   if (exeAssets.length === 0) return undefined;
   if (exeAssets.length === 1) return exeAssets[0];
 
-  // Prioritize installer/setup .exe over portable or auxiliary .exe files
-  const setupExe = exeAssets.find((a) =>
-    /setup|installer|install/i.test(a.name)
-  );
+  const setupExe = exeAssets.find((a) => /setup|installer|install/i.test(a.name));
   return setupExe ?? exeAssets[0];
+}
+
+function cleanSha256(digest?: string | null): string | null {
+  if (!digest) return null;
+  return digest.replace(/^sha256:/i, '').trim() || null;
 }
 
 export function useGitHubReleases(): WindowsReleaseInfo {
@@ -93,7 +106,6 @@ export function useGitHubReleases(): WindowsReleaseInfo {
     let cancelled = false;
 
     async function loadLatest() {
-      // If cache is still fresh (< cacheMinutes), show it and avoid unnecessary API calls
       let hasFreshCache = false;
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -142,7 +154,6 @@ export function useGitHubReleases(): WindowsReleaseInfo {
             chosenRelease = validReleases[0];
           }
         } else {
-          // Fallback to /releases/latest if /releases list endpoint fails
           const latestRes = await fetch(
             `https://api.github.com/repos/${repo}/releases/latest`,
             { headers, cache: 'no-store' }
@@ -158,6 +169,9 @@ export function useGitHubReleases(): WindowsReleaseInfo {
           version: chosenRelease.tag_name || siteConfig.fallback.version,
           windowsUrl: chosenExe?.browser_download_url || chosenRelease.html_url,
           isDirectFile: Boolean(chosenExe),
+          sizeBytes: chosenExe?.size ?? null,
+          publishedAt: chosenRelease.published_at || chosenRelease.created_at || null,
+          sha256: cleanSha256(chosenExe?.digest),
         };
 
         try {

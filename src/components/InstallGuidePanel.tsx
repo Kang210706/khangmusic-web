@@ -10,8 +10,12 @@ const TABS: ReadonlyArray<{ id: PlatformTab; label: string }> = [
   { id: 'ios', label: 'iOS (IPA)' },
 ];
 
-export function InstallGuidePanel() {
-  const [activeTab, setActiveTab] = useState<PlatformTab>('windows');
+export function InstallGuidePanel({
+  defaultTab = 'windows',
+}: {
+  defaultTab?: PlatformTab;
+}) {
+  const [activeTab, setActiveTab] = useState<PlatformTab>(defaultTab);
   const [copiedSource, setCopiedSource] = useState(false);
 
   const handleCopySource = async () => {

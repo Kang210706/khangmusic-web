@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/downloads/KhangMusic.apk",
+      "destination": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/KhangMusic-iOS.ipa",
+      "destination": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
+      "permanent": false
+    }
+  ]
+}
