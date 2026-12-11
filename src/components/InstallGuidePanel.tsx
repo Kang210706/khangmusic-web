@@ -27,8 +27,12 @@ export function InstallGuidePanel() {
   return (
     <section
       aria-label={siteConfig.installGuide.title}
-      className="mt-7 w-full rounded-2xl border border-white/10 bg-[#0B1120]/95 p-5 text-left shadow-xl shadow-black/50 sm:p-6"
+      className="relative mt-7 w-full overflow-hidden rounded-[20px] border border-white/[0.09] bg-gradient-to-b from-[#0F172A]/90 to-[#090D16]/95 p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] sm:p-6"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/45 to-transparent"
+      />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">
           <Terminal className="h-3.5 w-3.5 text-[#38BDF8]" />

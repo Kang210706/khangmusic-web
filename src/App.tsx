@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Github, Smartphone, Sparkles, Zap } from 'lucide-react';
+import { Download, Github, ShieldCheck, Sliders, Smartphone, Sparkles, Zap } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
@@ -100,19 +100,21 @@ export function App() {
     >
       <AcousticElectronCanvas liteMode={liteMode} />
 
-      {/* 1. HEADER */}
-      <header className="relative z-10 flex w-full max-w-4xl items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            {!liteMode && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8]/60 opacity-75" />
-            )}
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.85)]" />
-          </span>
-          <span className="text-xs font-bold tracking-[0.22em] text-[#F0F9FF] sm:text-[13px]">
-            {siteConfig.brand.wordmark}
-          </span>
-        </div>
+      {/* 1. HEADER — SYNCED DESKTOP & MOBILE BRAND LOCKUP */}
+      <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-3">
+        <a href="/" className="flex items-center gap-2.5 focus:outline-none">
+          <img
+            src="/icon.png"
+            alt="Khang Music Logo"
+            className="h-8 w-8 rounded-[9px] shadow-[0_2px_12px_rgba(255,255,255,0.16)]"
+          />
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[17px] font-bold tracking-tight text-white">Khang</span>
+            <span className="text-[11px] font-semibold tracking-[0.22em] text-slate-400">
+              MUSIC
+            </span>
+          </div>
+        </a>
 
         <div className="flex items-center gap-2">
           <button
@@ -122,7 +124,7 @@ export function App() {
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
               liteMode
                 ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                : 'border-white/15 bg-[#0B1120]/90 text-slate-300 hover:border-sky-400/50 hover:text-white'
+                : 'border-white/15 bg-[#0B0F1A]/90 text-slate-300 hover:border-sky-400/50 hover:text-white'
             }`}
           >
             <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
@@ -135,7 +137,7 @@ export function App() {
             rel="noreferrer"
             aria-label="GitHub Repository"
             title="Xem mã nguồn & phát hành trên GitHub"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B1120]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
           >
             <Github className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>GitHub</span>
@@ -143,10 +145,23 @@ export function App() {
         </div>
       </header>
 
-      {/* 2. MAIN CENTER CONTENT */}
-      <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-4xl flex-col items-center py-8 text-center">
-        {/* Badge */}
-        <span className="inline-flex items-center gap-2.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300">
+      {/* 2. MAIN HERO & DOWNLOAD GRID */}
+      <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
+        {/* Synced App Squircle Emblem */}
+        <div className="relative mb-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 rounded-[26px] bg-sky-400/20 blur-xl"
+          />
+          <img
+            src="/icon.png"
+            alt="Khang Music App Icon"
+            className="relative h-16 w-16 rounded-[18px] shadow-[0_18px_46px_-10px_rgba(56,189,248,0.45)] ring-1 ring-white/25 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
+          />
+        </div>
+
+        {/* Platform Badge */}
+        <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300">
           <span className="flex h-3 items-end gap-[2.5px]" aria-hidden="true">
             <span
               className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
@@ -165,7 +180,7 @@ export function App() {
         </span>
 
         {/* Title */}
-        <h1 className="text-metallic-shimmer mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
+        <h1 className="text-metallic-shimmer mt-4 text-4xl font-extrabold tracking-tight sm:text-6xl">
           {siteConfig.brand.title}
         </h1>
 
@@ -173,39 +188,60 @@ export function App() {
           {siteConfig.brand.subtitle}
         </p>
 
+        {/* Micro-feature chips */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Không quảng cáo</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
+            <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Phát nhạc &lt;1s</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
+            <Sliders className="h-3.5 w-3.5 text-sky-300" />
+            <span>EQ · Vang · 8D Audio</span>
+          </span>
+        </div>
+
         {/* Optional Changelog Pill */}
         {mobileInfo?.releaseNotes && (
-          <div className="mt-4 w-full max-w-xl">
+          <div className="mt-4 w-full max-w-2xl">
             <button
               type="button"
               onClick={() => setShowNotes((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-[#0B1120]/90 px-3.5 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/50"
+              className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-[#0B0F1A]/90 px-4 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/50"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
               <span>
-                Mobile {mobileBadge} ({mobileInfo.releaseDate}) • {showNotes ? 'Ẩn chi tiết' : 'Xem có gì mới'}
+                Mobile {mobileBadge} ({mobileInfo.releaseDate}) •{' '}
+                {showNotes ? 'Ẩn chi tiết' : 'Xem có gì mới'}
               </span>
             </button>
             {showNotes && (
-              <div className="mt-2.5 whitespace-pre-line rounded-xl border border-white/10 bg-[#0B1120]/95 p-3.5 text-left text-xs leading-relaxed text-slate-300">
+              <div className="mt-2.5 whitespace-pre-line rounded-2xl border border-white/10 bg-[#0B0F1A]/95 p-4 text-left text-xs leading-relaxed text-slate-300 shadow-xl">
                 {mobileInfo.releaseNotes}
               </div>
             )}
           </div>
         )}
 
-        {/* Clean 3-Card Platform Download Grid */}
-        <div className="mt-8 grid w-full grid-cols-1 gap-3.5 sm:grid-cols-3">
-          {/* Windows Card (Primary) */}
+        {/* Elevated 3-Platform Bento Download Grid */}
+        <div className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+          {/* Windows Card (Featured) */}
           <a
             href={release.windowsUrl}
             target={release.isDirectFile ? undefined : '_blank'}
             rel={release.isDirectFile ? undefined : 'noreferrer'}
             onClick={triggerPulse}
-            className="group flex flex-col justify-between rounded-2xl border border-sky-400/50 bg-gradient-to-b from-sky-400/15 to-[#0B1120] p-5 text-left shadow-lg shadow-sky-950/30 transition-colors hover:border-sky-300"
+            className="studio-card group flex flex-col justify-between border-sky-400/40 bg-gradient-to-b from-sky-500/[0.14] via-[#0B1120] to-[#080C16] p-6 text-left"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/80 to-transparent"
+            />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/20 text-[#38BDF8]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-400/15 text-[#38BDF8]">
                 <WindowsIcon className="h-5 w-5" />
               </div>
               <span className="rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-200">
@@ -213,14 +249,14 @@ export function App() {
               </span>
             </div>
 
-            <div className="mt-4">
-              <h2 className="text-base font-bold text-white">Windows Desktop</h2>
-              <p className="mt-0.5 text-xs text-slate-300">Trình cài đặt .exe • 64-bit</p>
+            <div className="mt-5">
+              <h2 className="text-lg font-bold text-white">Windows Desktop</h2>
+              <p className="mt-1 text-xs text-slate-300">Trình cài đặt .exe • Windows 10/11 (64-bit)</p>
             </div>
 
-            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-2.5 text-sm font-bold text-[#05070B] transition-colors group-hover:bg-white">
+            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-3 text-sm font-bold text-[#05070B] shadow-md transition-colors group-hover:bg-white">
               <Download className="h-4 w-4 text-[#0EA5E9]" />
-              <span>Tải xuống (.exe)</span>
+              <span>Tải cho Windows</span>
             </div>
           </a>
 
@@ -229,10 +265,14 @@ export function App() {
             href={siteConfig.android.apkUrl}
             download={siteConfig.android.fileName}
             onClick={triggerPulse}
-            className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1120]/95 p-5 text-left shadow-lg shadow-black/40 transition-colors hover:border-sky-400/50"
+            className="studio-card group flex flex-col justify-between p-6 text-left"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#38BDF8]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#38BDF8]">
                 <Smartphone className="h-5 w-5" />
               </div>
               <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
@@ -240,14 +280,14 @@ export function App() {
               </span>
             </div>
 
-            <div className="mt-4">
-              <h2 className="text-base font-bold text-white">Android</h2>
-              <p className="mt-0.5 text-xs text-slate-400">Gói cài đặt trực tiếp .apk</p>
+            <div className="mt-5">
+              <h2 className="text-lg font-bold text-white">Android</h2>
+              <p className="mt-1 text-xs text-slate-400">Gói cài đặt trực tiếp .apk • Android 8.0+</p>
             </div>
 
-            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
+            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
               <Download className="h-4 w-4 text-[#38BDF8]" />
-              <span>Tải xuống (.apk)</span>
+              <span>Tải cho Android</span>
             </div>
           </a>
 
@@ -256,10 +296,14 @@ export function App() {
             href={siteConfig.ios.ipaUrl}
             download={siteConfig.ios.fileName}
             onClick={triggerPulse}
-            className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1120]/95 p-5 text-left shadow-lg shadow-black/40 transition-colors hover:border-sky-400/50"
+            className="studio-card group flex flex-col justify-between p-6 text-left"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
             <div className="flex items-start justify-between gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#38BDF8]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#38BDF8]">
                 <AppleIcon className="h-5 w-5" />
               </div>
               <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
@@ -267,19 +311,19 @@ export function App() {
               </span>
             </div>
 
-            <div className="mt-4">
-              <h2 className="text-base font-bold text-white">iOS / iPadOS</h2>
-              <p className="mt-0.5 text-xs text-slate-400">File .ipa • AltStore / SideStore</p>
+            <div className="mt-5">
+              <h2 className="text-lg font-bold text-white">iOS / iPadOS</h2>
+              <p className="mt-1 text-xs text-slate-400">File .ipa • AltStore / SideStore</p>
             </div>
 
-            <div className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
+            <div className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white transition-colors group-hover:border-sky-400/50 group-hover:bg-sky-500/20">
               <Download className="h-4 w-4 text-[#38BDF8]" />
-              <span>Tải xuống (.ipa)</span>
+              <span>Tải cho iOS</span>
             </div>
           </a>
         </div>
 
-        {/* Clean Tabbed Install Guide */}
+        {/* Tabbed Install Guide */}
         <InstallGuidePanel />
       </main>
 

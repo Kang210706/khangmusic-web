@@ -989,8 +989,13 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
-          background:
-            'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(14, 165, 233, 0.14), rgba(5, 7, 11, 0) 70%), #05070B',
+          backgroundColor: '#05070B',
+          backgroundImage: [
+            'radial-gradient(ellipse 75% 45% at 50% -5%, rgba(56, 189, 248, 0.16), transparent 68%)',
+            'radial-gradient(ellipse 55% 40% at 50% 105%, rgba(14, 165, 233, 0.10), transparent 65%)',
+            'radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px)',
+          ].join(', '),
+          backgroundSize: '100% 100%, 100% 100%, 28px 28px',
         }}
       />
     );
