@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { track } from '@vercel/analytics';
-import { Check, Copy, Download, Github, Smartphone, Zap } from 'lucide-react';
+import { Check, Copy, Download, Github, History, MessageSquarePlus, QrCode, Smartphone, Zap } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { AppShowcase } from './components/AppShowcase';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
+import { ChangelogModal, FeedbackModal, QrDownloadModal } from './components/QuickToolsModals';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
 
@@ -132,6 +133,7 @@ export function App() {
   const [liteMode, setLiteMode] = useState<boolean>(detectInitialLiteMode);
   const [mobileInfo, setMobileInfo] = useState<MobileVersionInfo | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [activeModal, setActiveModal] = useState<'qr' | 'changelog' | 'feedback' | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -512,6 +514,36 @@ export function App() {
           </a>
         </div>
 
+        {/* Subtle Quick Action Bar: QR Download, Changelog, Feedback */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setActiveModal('qr')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+          >
+            <QrCode className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Quét QR tải trên điện thoại</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('changelog')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+          >
+            <History className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Lịch sử phiên bản</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('feedback')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/60 hover:bg-sky-500/20"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Góp ý / Báo lỗi</span>
+          </button>
+        </div>
+
         {/* App Screenshot Showcase */}
         <AppShowcase defaultMode={userPlatform === 'windows' ? 'desktop' : 'mobile'} />
 
@@ -520,7 +552,32 @@ export function App() {
       </main>
 
       {/* 3. FOOTER */}
-      <Footer />
+      <Footer onOpenFeedback={() => setActiveModal('feedback')} />
+
+      {activeModal === 'qr' && (
+        <QrDownloadModal
+          androidUrl={androidUrl}
+          iosUrl={iosUrl}
+          mobileVersion={mobileVersion}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+      {activeModal === 'changelog' && (
+        <ChangelogModal
+          mobileVersion={mobileVersion}
+          buildNumber={mobileInfo?.buildNumber ?? 10}
+          releaseDate={mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate}
+          releaseNotes={mobileInfo?.releaseNotes ?? ''}
+          windowsVersion={windowsBadge}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+      {activeModal === 'feedback' && (
+        <FeedbackModal
+          defaultPlatform={userPlatform}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
     </div>
   );
 }

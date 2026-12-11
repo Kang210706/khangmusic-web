@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 
-export function Footer() {
+export function Footer({ onOpenFeedback }: { onOpenFeedback?: () => void }) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -62,6 +62,16 @@ export function Footer() {
             <Copy className="h-3 w-3" />
           )}
         </button>
+
+        {onOpenFeedback && (
+          <button
+            type="button"
+            onClick={onOpenFeedback}
+            className="ml-1 inline-flex items-center rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-sky-300 transition-colors hover:border-sky-400/40 hover:text-sky-200"
+          >
+            Góp ý
+          </button>
+        )}
       </div>
     </footer>
   );

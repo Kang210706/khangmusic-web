@@ -166,11 +166,24 @@ export function InstallGuidePanel({
                 {siteConfig.ios.altStoreSourceUrl}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={handleCopySource}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 transition-colors hover:bg-sky-500/25"
-            >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <a
+                href={`altstore://source?url=${encodeURIComponent(siteConfig.ios.altStoreSourceUrl)}`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 text-xs font-semibold text-sky-100 transition-colors hover:bg-sky-500/30"
+              >
+                <span>+ AltStore</span>
+              </a>
+              <a
+                href={`sidestore://source?url=${encodeURIComponent(siteConfig.ios.altStoreSourceUrl)}`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-slate-200 transition-colors hover:border-sky-400/40 hover:text-white"
+              >
+                <span>+ SideStore</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopySource}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 transition-colors hover:bg-sky-500/25"
+              >
               {copiedSource ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -183,6 +196,7 @@ export function InstallGuidePanel({
                 </>
               )}
             </button>
+            </div>
           </div>
         </div>
       )}
