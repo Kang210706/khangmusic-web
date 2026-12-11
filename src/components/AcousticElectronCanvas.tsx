@@ -93,8 +93,22 @@ function bakeRadialSprite(
  * - Cầu sóng 2 dây mảnh trên Desktop (1 dây ngang nhẹ sau nút tải trên Mobile — không cắt chéo chữ)
  * - Lớp Center Reading Vignette tối mềm ở trung tâm tạo vùng thở sắc nét cho chữ
  */
-export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolean }) {
+export function AcousticElectronCanvas({
+  liteMode = false,
+  paused = false,
+}: {
+  liteMode?: boolean;
+  paused?: boolean;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    window.dispatchEvent(
+      new CustomEvent(paused ? 'khangmusic:pause-canvas' : 'khangmusic:resume-canvas')
+    );
+  }, [paused]);
 
   useEffect(() => {
     if (liteMode) return;
@@ -682,6 +696,7 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
     // 5. MAIN 200FPS RENDER LOOP
     // ------------------------------------------------------------------------
     const render = (now: number) => {
+      if (pausedRef.current || document.hidden) return;
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       elapsed += dt;
@@ -945,13 +960,13 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
         vH
       );
 
-      if (!document.hidden) {
+      if (!document.hidden && !pausedRef.current) {
         rafId = requestAnimationFrame(render);
       }
     };
 
-    const onVisibilityChange = () => {
-      if (!document.hidden) {
+    const syncRunState = () => {
+      if (!document.hidden && !pausedRef.current) {
         lastTime = performance.now();
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(render);
@@ -960,13 +975,29 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
       }
     };
 
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    rafId = requestAnimationFrame(render);
+    const onPauseEvent = () => {
+      pausedRef.current = true;
+      cancelAnimationFrame(rafId);
+    };
+
+    const onResumeEvent = () => {
+      pausedRef.current = paused;
+      syncRunState();
+    };
+
+    document.addEventListener('visibilitychange', syncRunState);
+    window.addEventListener('khangmusic:pause-canvas', onPauseEvent);
+    window.addEventListener('khangmusic:resume-canvas', onResumeEvent);
+    if (!pausedRef.current) {
+      rafId = requestAnimationFrame(render);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(resizeTimer);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', syncRunState);
+      window.removeEventListener('khangmusic:pause-canvas', onPauseEvent);
+      window.removeEventListener('khangmusic:resume-canvas', onResumeEvent);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerLeave);

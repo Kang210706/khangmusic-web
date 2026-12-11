@@ -269,7 +269,7 @@ export function App() {
       }`}
       style={{ touchAction: 'pan-y' }}
     >
-      <AcousticElectronCanvas liteMode={liteMode} />
+      <AcousticElectronCanvas liteMode={liteMode} paused={activeModal !== null} />
 
       {/* 1. FLOATING STUDIO HEADER */}
       <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-2 rounded-2xl border border-white/[0.09] bg-[#080C15]/90 px-3.5 py-2.5 shadow-lg shadow-black/40 sm:px-4">

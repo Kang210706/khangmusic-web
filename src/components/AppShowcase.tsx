@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, Monitor, Smartphone, X } from 'lucide-react';
 
 interface ScreenshotItem {
@@ -94,6 +94,17 @@ export function AppShowcase({
   const [desktopIdx, setDesktopIdx] = useState(0);
   const [zoomed, setZoomed] = useState<ScreenshotItem | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.dispatchEvent(new CustomEvent('khangmusic:pause-canvas'));
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.dispatchEvent(new CustomEvent('khangmusic:resume-canvas'));
+    };
+  }, [zoomed]);
 
   const activeDesktop = DESKTOP_SCREENS[desktopIdx];
 
@@ -257,11 +268,7 @@ export function AppShowcase({
                 onClick={() => setZoomed(item)}
                 className="group flex w-[185px] shrink-0 snap-start flex-col text-left focus:outline-none sm:w-[200px]"
               >
-                <div className="relative overflow-hidden rounded-[26px] border border-white/15 bg-[#05070B] p-1.5 shadow-xl transition-colors group-hover:border-sky-400/50">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-2.5 z-10 h-2.5 w-12 -translate-x-1/2 rounded-full bg-black/90 ring-1 ring-white/10"
-                  />
+                <div className="relative overflow-hidden rounded-[22px] border border-white/15 bg-[#05070B] p-1 shadow-xl transition-colors group-hover:border-sky-400/50">
                   <img
                     src={item.src}
                     alt={`Khang Music Mobile — ${item.title}`}
@@ -269,7 +276,7 @@ export function AppShowcase({
                     height={item.height}
                     loading="lazy"
                     decoding="async"
-                    className="h-auto w-full rounded-[20px] object-cover"
+                    className="h-auto w-full rounded-[18px] object-cover"
                   />
                 </div>
                 <span className="mt-2 text-xs font-semibold text-white group-hover:text-sky-300">
