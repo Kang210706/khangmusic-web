@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, Github, ShieldCheck, Sliders, Smartphone, Sparkles, Zap } from 'lucide-react';
+import { Download, Github, Smartphone, Zap } from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
@@ -19,13 +19,7 @@ function detectInitialLiteMode(): boolean {
     const saved = window.localStorage.getItem('khangmusic_lite_mode');
     if (saved === '1') return true;
     if (saved === '0') return false;
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const lowCores =
-      typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
-    const devMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    const lowRam = typeof devMem === 'number' && devMem <= 4;
-    const smallScreen = window.innerWidth < 768;
-    return Boolean(reducedMotion || lowCores || lowRam || smallScreen);
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   } catch {
     return false;
   }
@@ -51,7 +45,6 @@ export function App() {
   const release = useGitHubReleases();
   const [liteMode, setLiteMode] = useState<boolean>(detectInitialLiteMode);
   const [mobileInfo, setMobileInfo] = useState<MobileVersionInfo | null>(null);
-  const [showNotes, setShowNotes] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -180,51 +173,13 @@ export function App() {
         </span>
 
         {/* Title */}
-        <h1 className="text-metallic-shimmer mt-4 text-4xl font-extrabold tracking-tight sm:text-6xl">
+        <h1 className="text-metallic-shimmer mt-4 text-4xl font-extrabold tracking-tight drop-shadow-[0_0_32px_rgba(56,189,248,0.38)] sm:text-6xl">
           {siteConfig.brand.title}
         </h1>
 
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {siteConfig.brand.subtitle}
         </p>
-
-        {/* Micro-feature chips */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            <span>Không quảng cáo</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-            <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span>Phát nhạc &lt;1s</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-            <Sliders className="h-3.5 w-3.5 text-sky-300" />
-            <span>EQ · Vang · 8D Audio</span>
-          </span>
-        </div>
-
-        {/* Optional Changelog Pill */}
-        {mobileInfo?.releaseNotes && (
-          <div className="mt-4 w-full max-w-2xl">
-            <button
-              type="button"
-              onClick={() => setShowNotes((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-[#0B0F1A]/90 px-4 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/50"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>
-                Mobile {mobileBadge} ({mobileInfo.releaseDate}) •{' '}
-                {showNotes ? 'Ẩn chi tiết' : 'Xem có gì mới'}
-              </span>
-            </button>
-            {showNotes && (
-              <div className="mt-2.5 whitespace-pre-line rounded-2xl border border-white/10 bg-[#0B0F1A]/95 p-4 text-left text-xs leading-relaxed text-slate-300 shadow-xl">
-                {mobileInfo.releaseNotes}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Elevated 3-Platform Bento Download Grid */}
         <div className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3">

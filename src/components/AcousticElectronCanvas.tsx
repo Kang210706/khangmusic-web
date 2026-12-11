@@ -682,12 +682,6 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
     // 5. MAIN 200FPS RENDER LOOP
     // ------------------------------------------------------------------------
     const render = (now: number) => {
-      if (now - lastTime < 32) {
-        if (!document.hidden) {
-          rafId = requestAnimationFrame(render);
-        }
-        return;
-      }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       elapsed += dt;
@@ -1006,6 +1000,7 @@ export function AcousticElectronCanvas({ liteMode = false }: { liteMode?: boolea
       ref={canvasRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      style={{ transform: 'translateZ(0)' }}
     />
   );
 }
