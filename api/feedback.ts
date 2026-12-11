@@ -1,9 +1,8 @@
-const OWNER_EMAIL = 'khang.nguyen.eng@gmail.com';
+const DEFAULT_WEB3FORMS_KEY = '90dffb20-272a-4c13-b93f-71a058fce96e';
 
 interface ApiReq {
   method?: string;
   body?: unknown;
-  headers?: Record<string, string | string[] | undefined>;
 }
 
 interface ApiRes {
@@ -36,7 +35,6 @@ export default async function handler(req: ApiReq, res: ApiRes) {
   const platform = String(payload.platform ?? 'Web').trim().slice(0, 40);
   const senderEmail = String(payload.senderEmail ?? '').trim().slice(0, 120);
   const message = String(payload.message ?? '').trim().slice(0, 3000);
-  const userAgent = String(req.headers?.['user-agent'] ?? '').slice(0, 250);
 
   if (message.length < 5) {
     return res
@@ -48,78 +46,38 @@ export default async function handler(req: ApiReq, res: ApiRes) {
   const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey) {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: 'Khang Music <onboarding@resend.dev>',
-          to: [OWNER_EMAIL],
-          subject: `[Khang Music] ${category} (${platform})`,
-          text: [
-            `Loại: ${category}`,
-            `Nền tảng: ${platform}`,
-            `Người gửi: ${senderEmail || 'Ẩn danh'}`,
-            `Trình duyệt: ${userAgent}`,
-            '',
-            message,
-          ].join('\n'),
-        }),
-        signal: controller.signal,
-      });
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY || DEFAULT_WEB3FORMS_KEY;
+    const w3Res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: `[Khang Music] ${category} (${platform})`,
+        from_name: senderEmail || 'Người dùng Khang Music',
+        ...(senderEmail.includes('@') ? { replyto: senderEmail } : {}),
+        loai: category,
+        nen_tang: platform,
+        lien_he: senderEmail || 'Ẩn danh',
+        message,
+      }),
+      signal: controller.signal,
+    });
 
-      if (!resendRes.ok) {
-        const errText = await resendRes.text();
-        return res.status(502).json({ ok: false, error: errText });
-      }
-      return res.status(200).json({ ok: true, provider: 'resend' });
-    }
-
-    const fsRes = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(OWNER_EMAIL)}`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Origin: 'https://khangmusic-web.vercel.app',
-          Referer: 'https://khangmusic-web.vercel.app/',
-          'User-Agent': 'KhangMusicWeb/1.0',
-        },
-        body: JSON.stringify({
-          _subject: `[Khang Music] ${category} (${platform})`,
-          _template: 'table',
-          _captcha: 'false',
-          loai: category,
-          nen_tang: platform,
-          email_lien_he: senderEmail || 'Ẩn danh',
-          noi_dung: message,
-          trinh_duyet: userAgent,
-        }),
-        signal: controller.signal,
-      }
-    );
-
-    const data = (await fsRes.json().catch(() => null)) as {
-      success?: string | boolean;
+    const data = (await w3Res.json().catch(() => null)) as {
+      success?: boolean;
       message?: string;
     } | null;
 
-    if (!fsRes.ok || (data && data.success !== 'true' && data.success !== true)) {
-      const msg = data?.message || `HTTP ${fsRes.status}`;
-      const needsActivation = msg.toLowerCase().includes('activate');
-      return res.status(502).json({
-        ok: false,
-        needsActivation,
-        error: msg,
-      });
+    if (!w3Res.ok || data?.success !== true) {
+      return res
+        .status(502)
+        .json({ ok: false, error: data?.message || `HTTP ${w3Res.status}` });
     }
 
-    return res.status(200).json({ ok: true, provider: 'formsubmit' });
+    return res.status(200).json({ ok: true, provider: 'web3forms' });
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Timeout';
     return res.status(504).json({ ok: false, error: msg });

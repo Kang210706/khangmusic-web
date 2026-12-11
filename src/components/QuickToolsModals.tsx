@@ -309,55 +309,47 @@ export function FeedbackModal({
     setErrorMsg('');
 
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 12000);
+    const timer = window.setTimeout(() => controller.abort(), 10000);
 
     try {
-      const res = await fetch('/api/feedback', {
+      const contact = senderEmail.trim();
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          category,
-          platform,
-          senderEmail: senderEmail.trim(),
+          access_key: '90dffb20-272a-4c13-b93f-71a058fce96e',
+          subject: `[Khang Music] ${category} (${platform})`,
+          from_name: contact || 'Người dùng Khang Music',
+          ...(contact.includes('@') ? { replyto: contact } : {}),
+          loai: category,
+          nen_tang: platform,
+          lien_he: contact || 'Ẩn danh',
           message: message.trim(),
-          honey: honeypot,
+          botcheck: honeypot,
         }),
         signal: controller.signal,
       });
 
       const data = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        needsActivation?: boolean;
-        error?: string;
+        success?: boolean;
+        message?: string;
       } | null;
 
-      if (!res.ok || !data?.ok) {
-        if (data?.needsActivation) {
-          throw new Error('ACTIVATE');
-        }
-        throw new Error(data?.error || `HTTP ${res.status}`);
+      if (!res.ok || data?.success !== true) {
+        throw new Error(data?.message || `HTTP ${res.status}`);
       }
       setStatus('sent');
     } catch (err) {
       setStatus('error');
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
-      const detail = err instanceof Error ? err.message : '';
-      if (detail === 'ACTIVATE') {
-        setErrorMsg(
-          'Hộp thư nhận góp ý cần bấm "Activate Form" trong email xác nhận lần đầu. Hoặc bấm nút bên dưới để gửi qua Email.'
-        );
-      } else if (isAbort) {
-        setErrorMsg(
-          'Máy chủ phản hồi chậm (quá 12 giây). Bạn có thể thử lại hoặc gửi nhanh qua Email bên dưới.'
-        );
-      } else {
-        setErrorMsg(
-          'Chưa gửi tự động được lúc này. Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.'
-        );
-      }
+      setErrorMsg(
+        isAbort
+          ? 'Kết nối chậm (quá 10 giây). Vui lòng thử lại hoặc gửi nhanh qua Email bên dưới.'
+          : 'Không thể gửi tự động lúc này. Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.'
+      );
     } finally {
       window.clearTimeout(timer);
     }
