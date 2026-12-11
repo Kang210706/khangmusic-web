@@ -42,7 +42,7 @@ function ModalShell({
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -303,36 +303,61 @@ export function FeedbackModal({
     setStatus('sending');
     setErrorMsg('');
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+
     try {
+      const formData = new FormData();
+      formData.append('_subject', `[Khang Music] ${category} (${platform})`);
+      formData.append('_template', 'table');
+      formData.append('_captcha', 'false');
+      formData.append('_honey', honeypot);
+      formData.append('loai', category);
+      formData.append('nen_tang', platform);
+      formData.append('email_lien_he', senderEmail.trim() || 'Ẩn danh');
+      formData.append('noi_dung', message.trim());
+      if (typeof navigator !== 'undefined') {
+        formData.append('trinh_duyet', navigator.userAgent);
+      }
+
       const res = await fetch(
         `https://formsubmit.co/ajax/${encodeURIComponent(siteConfig.brand.email)}`,
         {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            _subject: `[Khang Music] ${category} (${platform})`,
-            _template: 'table',
-            _captcha: 'false',
-            _honey: honeypot,
-            loai: category,
-            nen_tang: platform,
-            email_lien_he: senderEmail.trim() || 'Ẩn danh',
-            noi_dung: message.trim(),
-            trinh_duyet: typeof navigator !== 'undefined' ? navigator.userAgent : '',
-          }),
+          headers: { Accept: 'application/json' },
+          body: formData,
+          signal: controller.signal,
         }
       );
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json().catch(() => null)) as {
+        success?: string | boolean;
+        message?: string;
+      } | null;
+
+      if (!res.ok || (data && data.success !== 'true' && data.success !== true)) {
+        throw new Error(data?.message || `HTTP ${res.status}`);
+      }
       setStatus('sent');
-    } catch {
+    } catch (err) {
       setStatus('error');
-      setErrorMsg(
-        'Không thể gửi tự động lúc này. Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.'
-      );
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      const detail = err instanceof Error ? err.message : '';
+      if (detail.toLowerCase().includes('activate')) {
+        setErrorMsg(
+          'FormSubmit đang chờ xác nhận email kích hoạt lần đầu. Bạn có thể bấm nút bên dưới để gửi ngay qua Email.'
+        );
+      } else if (isAbort) {
+        setErrorMsg(
+          'Kết nối tới máy chủ gửi thư quá chậm (quá 8 giây). Bạn bấm nút bên dưới để gửi ngay qua Email.'
+        );
+      } else {
+        setErrorMsg(
+          'Không thể gửi tự động lúc này. Bạn có thể bấm nút bên dưới để gửi ngay qua ứng dụng Email.'
+        );
+      }
+    } finally {
+      window.clearTimeout(timer);
     }
   };
 

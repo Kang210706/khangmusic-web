@@ -32,6 +32,11 @@
     background: rgba(255, 255, 255, 0.14);
     border-radius: 9999px;
   }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
 }
 
 .tabular-nums {
@@ -104,12 +109,59 @@
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   will-change: transform;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+}
+
+.studio-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.14),
+    transparent 65%
+  );
+  transition: opacity 0.2s ease;
 }
 
 .studio-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(56, 189, 248, 0.42);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.studio-card:active {
+  transform: scale(0.985);
+}
+
+.lite-mode .studio-card::after {
+  display: none;
+}
+
+.cta-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.group:hover .cta-shine::after {
+  transform: translateX(360%) skewX(-20deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 520px;
 }
 
 .lite-mode *,

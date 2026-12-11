@@ -105,8 +105,9 @@ export function AppShowcase({
 
   return (
     <section
+      id="showcase"
       aria-label="Giao diện ứng dụng"
-      className="relative mt-8 w-full overflow-hidden rounded-[20px] border border-white/[0.09] bg-gradient-to-b from-[#0F172A]/90 to-[#090D16]/95 p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] sm:p-6"
+      className="cv-auto relative mt-8 w-full overflow-hidden rounded-[22px] border border-white/[0.09] bg-gradient-to-b from-[#0F172A]/90 to-[#090D16]/95 p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] sm:p-6"
     >
       <div
         aria-hidden="true"
@@ -186,8 +187,21 @@ export function AppShowcase({
           <button
             type="button"
             onClick={() => setZoomed(activeDesktop)}
-            className="group relative block w-full overflow-hidden rounded-xl border border-white/10 bg-[#05070B] shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="group relative block w-full overflow-hidden rounded-2xl border border-white/15 bg-[#05070B] shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
+            {/* Dark Studio Window Chrome */}
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0B101B] px-3.5 py-2">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400/75" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
+              </div>
+              <span className="font-mono text-[10px] tracking-wide text-slate-400">
+                Khang Music — Windows Desktop
+              </span>
+              <span className="w-8" aria-hidden="true" />
+            </div>
+
             <img
               src={activeDesktop.src}
               alt={`Khang Music Desktop — ${activeDesktop.title}`}
@@ -197,7 +211,7 @@ export function AppShowcase({
               decoding="async"
               className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.01]"
             />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[11px] font-medium text-slate-200 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 opacity-0 transition-opacity group-hover:opacity-100">
               <Maximize2 className="h-3 w-3 text-[#38BDF8]" />
               Phóng to
             </span>
@@ -243,7 +257,11 @@ export function AppShowcase({
                 onClick={() => setZoomed(item)}
                 className="group flex w-[185px] shrink-0 snap-start flex-col text-left focus:outline-none sm:w-[200px]"
               >
-                <div className="relative overflow-hidden rounded-[22px] border border-white/15 bg-[#05070B] p-1 shadow-xl transition-colors group-hover:border-sky-400/50">
+                <div className="relative overflow-hidden rounded-[26px] border border-white/15 bg-[#05070B] p-1.5 shadow-xl transition-colors group-hover:border-sky-400/50">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-2.5 z-10 h-2.5 w-12 -translate-x-1/2 rounded-full bg-black/90 ring-1 ring-white/10"
+                  />
                   <img
                     src={item.src}
                     alt={`Khang Music Mobile — ${item.title}`}
@@ -251,7 +269,7 @@ export function AppShowcase({
                     height={item.height}
                     loading="lazy"
                     decoding="async"
-                    className="h-auto w-full rounded-[18px] object-cover"
+                    className="h-auto w-full rounded-[20px] object-cover"
                   />
                 </div>
                 <span className="mt-2 text-xs font-semibold text-white group-hover:text-sky-300">
@@ -271,7 +289,7 @@ export function AppShowcase({
           aria-modal="true"
           aria-label={zoomed.title}
           onClick={() => setZoomed(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

@@ -1,13 +1,32 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { track } from '@vercel/analytics';
-import { Check, Copy, Download, Github, History, MessageSquarePlus, QrCode, Smartphone, Zap } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Download,
+  Github,
+  History,
+  MessageSquarePlus,
+  QrCode,
+  Smartphone,
+  Zap,
+} from 'lucide-react';
 import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { AppShowcase } from './components/AppShowcase';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
-import { ChangelogModal, FeedbackModal, QrDownloadModal } from './components/QuickToolsModals';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
+
+const QrDownloadModal = lazy(() =>
+  import('./components/QuickToolsModals').then((m) => ({ default: m.QrDownloadModal }))
+);
+const ChangelogModal = lazy(() =>
+  import('./components/QuickToolsModals').then((m) => ({ default: m.ChangelogModal }))
+);
+const FeedbackModal = lazy(() =>
+  import('./components/QuickToolsModals').then((m) => ({ default: m.FeedbackModal }))
+);
 
 type UserPlatform = 'windows' | 'android' | 'ios';
 
@@ -185,6 +204,19 @@ export function App() {
     }
   };
 
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (liteMode || e.pointerType === 'touch') return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    el.style.setProperty('--spot-opacity', '1');
+  };
+
+  const handleCardPointerLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.setProperty('--spot-opacity', '0');
+  };
+
   const mobileVersion = mobileInfo?.version || siteConfig.android.fallbackVersion;
   const mobileBadge = `v${mobileVersion}`;
   const windowsBadge = release.version ? release.version : 'Mới nhất';
@@ -232,15 +264,15 @@ export function App() {
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] flex-col items-center justify-between px-4 py-5 sm:px-6 sm:py-7 ${
+      className={`relative flex min-h-[100dvh] flex-col items-center justify-between px-4 py-4 sm:px-6 sm:py-6 ${
         liteMode ? 'lite-mode' : ''
       }`}
       style={{ touchAction: 'pan-y' }}
     >
       <AcousticElectronCanvas liteMode={liteMode} />
 
-      {/* 1. HEADER — SYNCED DESKTOP & MOBILE BRAND LOCKUP */}
-      <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-3">
+      {/* 1. FLOATING STUDIO HEADER */}
+      <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-2 rounded-2xl border border-white/[0.09] bg-[#080C15]/90 px-3.5 py-2.5 shadow-lg shadow-black/40 sm:px-4">
         <a href="/" className="flex items-center gap-2.5 focus:outline-none">
           <img
             src="/icon.png"
@@ -255,19 +287,42 @@ export function App() {
           </div>
         </a>
 
-        <div className="flex items-center gap-2">
+        <nav className="hidden items-center gap-5 text-xs font-medium text-slate-300 md:flex">
+          <a href="#download" className="transition-colors hover:text-sky-300">
+            Tải xuống
+          </a>
+          <a href="#showcase" className="transition-colors hover:text-sky-300">
+            Giao diện
+          </a>
+          <a href="#install" className="transition-colors hover:text-sky-300">
+            Cài đặt
+          </a>
+        </nav>
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveModal('feedback')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition-colors hover:border-sky-400/60 hover:bg-sky-500/25"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Góp ý</span>
+          </button>
+
           <button
             type="button"
             onClick={toggleLiteMode}
             title={liteMode ? 'Bật hiệu ứng nền' : 'Bật chế độ nhẹ cho máy yếu'}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
               liteMode
                 ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                : 'border-white/15 bg-[#0B0F1A]/90 text-slate-300 hover:border-sky-400/50 hover:text-white'
+                : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-sky-400/50 hover:text-white'
             }`}
           >
             <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span>{liteMode ? 'Chế độ nhẹ: Bật' : 'Chế độ nhẹ'}</span>
+            <span className="hidden sm:inline">
+              {liteMode ? 'Chế độ nhẹ: Bật' : 'Chế độ nhẹ'}
+            </span>
           </button>
 
           <a
@@ -276,15 +331,15 @@ export function App() {
             rel="noreferrer"
             aria-label="GitHub Repository"
             title="Xem mã nguồn & phát hành trên GitHub"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white sm:px-3"
           >
             <Github className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span>GitHub</span>
+            <span className="hidden sm:inline">GitHub</span>
           </a>
         </div>
       </header>
 
-      {/* 2. MAIN HERO, DOWNLOAD GRID, SHOWCASE & INSTALL GUIDE */}
+      {/* 2. MAIN HERO, DOWNLOAD GRID, SHOWCASE, INSTALL GUIDE & FEEDBACK BANNER */}
       <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
         {/* Synced App Squircle Emblem */}
         <div className="relative mb-5">
@@ -295,6 +350,7 @@ export function App() {
           <img
             src="/icon.png"
             alt="Khang Music App Icon"
+            fetchPriority="high"
             className="relative h-16 w-16 rounded-[18px] shadow-[0_18px_46px_-10px_rgba(56,189,248,0.45)] ring-1 ring-white/25 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
           />
         </div>
@@ -319,22 +375,27 @@ export function App() {
         </span>
 
         {/* Animated Gradient Brand Title */}
-        <h1 className="text-metallic-shimmer mt-4 text-4xl font-extrabold tracking-tight drop-shadow-[0_0_32px_rgba(56,189,248,0.38)] sm:text-6xl">
+        <h1 className="text-metallic-shimmer mt-4 text-5xl font-extrabold tracking-tight drop-shadow-[0_0_32px_rgba(56,189,248,0.38)] sm:text-7xl">
           {siteConfig.brand.title}
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {siteConfig.brand.subtitle}
         </p>
 
-        {/* Elevated 3-Platform Bento Download Grid (auto-highlights user's device) */}
-        <div className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+        {/* Elevated 3-Platform Bento Download Grid */}
+        <div
+          id="download"
+          className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3"
+        >
           {/* Windows Card */}
           <a
             href={release.windowsUrl}
             target={release.isDirectFile ? undefined : '_blank'}
             rel={release.isDirectFile ? undefined : 'noreferrer'}
             onClick={() => handleDownloadClick('windows')}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isWin
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -380,7 +441,7 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isWin
-                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
                   : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
@@ -396,6 +457,8 @@ export function App() {
             href={androidUrl}
             download={siteConfig.android.fileName}
             onClick={() => handleDownloadClick('android')}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isAndroid
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -441,7 +504,7 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isAndroid
-                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
                   : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
@@ -457,6 +520,8 @@ export function App() {
             href={iosUrl}
             download={siteConfig.ios.fileName}
             onClick={() => handleDownloadClick('ios')}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isIos
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -502,7 +567,7 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isIos
-                  ? 'bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
+                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
                   : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
@@ -514,7 +579,7 @@ export function App() {
           </a>
         </div>
 
-        {/* Subtle Quick Action Bar: QR Download, Changelog, Feedback */}
+        {/* Subtle Quick Action Bar */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
@@ -533,15 +598,6 @@ export function App() {
             <History className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>Lịch sử phiên bản</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveModal('feedback')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:border-sky-400/60 hover:bg-sky-500/20"
-          >
-            <MessageSquarePlus className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span>Góp ý / Báo lỗi</span>
-          </button>
         </div>
 
         {/* App Screenshot Showcase */}
@@ -549,35 +605,70 @@ export function App() {
 
         {/* Tabbed Install Guide */}
         <InstallGuidePanel defaultTab={userPlatform} />
+
+        {/* Tasteful Dedicated Feedback Callout Card */}
+        <section
+          aria-label="Góp ý và báo lỗi"
+          className="cv-auto relative mt-7 flex w-full flex-col items-start justify-between gap-4 overflow-hidden rounded-[22px] border border-sky-400/25 bg-gradient-to-r from-[#0F172A]/95 via-[#0B1120]/95 to-sky-950/35 p-5 text-left shadow-xl sm:flex-row sm:items-center sm:p-6"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/60 to-transparent"
+          />
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/15 text-[#38BDF8]">
+              <MessageSquarePlus className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-white sm:text-base">
+                Góp ý &amp; Báo lỗi trực tiếp
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
+                Gặp lỗi phát nhạc hoặc muốn thêm tính năng mới? Gửi thẳng phản hồi về hộp thư của Khang.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveModal('feedback')}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-2.5 text-xs font-bold text-[#05070B] shadow-md transition-colors hover:bg-white sm:text-sm"
+          >
+            <MessageSquarePlus className="h-4 w-4 text-[#0EA5E9]" />
+            <span>Gửi góp ý ngay</span>
+          </button>
+        </section>
       </main>
 
       {/* 3. FOOTER */}
       <Footer onOpenFeedback={() => setActiveModal('feedback')} />
 
-      {activeModal === 'qr' && (
-        <QrDownloadModal
-          androidUrl={androidUrl}
-          iosUrl={iosUrl}
-          mobileVersion={mobileVersion}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
-      {activeModal === 'changelog' && (
-        <ChangelogModal
-          mobileVersion={mobileVersion}
-          buildNumber={mobileInfo?.buildNumber ?? 10}
-          releaseDate={mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate}
-          releaseNotes={mobileInfo?.releaseNotes ?? ''}
-          windowsVersion={windowsBadge}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
-      {activeModal === 'feedback' && (
-        <FeedbackModal
-          defaultPlatform={userPlatform}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {activeModal === 'qr' && (
+          <QrDownloadModal
+            androidUrl={androidUrl}
+            iosUrl={iosUrl}
+            mobileVersion={mobileVersion}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+        {activeModal === 'changelog' && (
+          <ChangelogModal
+            mobileVersion={mobileVersion}
+            buildNumber={mobileInfo?.buildNumber ?? 10}
+            releaseDate={mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate}
+            releaseNotes={mobileInfo?.releaseNotes ?? ''}
+            windowsVersion={windowsBadge}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+        {activeModal === 'feedback' && (
+          <FeedbackModal
+            defaultPlatform={userPlatform}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
