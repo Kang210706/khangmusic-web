@@ -293,13 +293,11 @@ export function FeedbackModal({
   );
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (honeypot) return;
     if (message.trim().length < 5) {
       setErrorMsg('Vui lòng nhập nội dung góp ý ít nhất 5 ký tự.');
       return;
@@ -313,23 +311,21 @@ export function FeedbackModal({
 
     try {
       const contact = senderEmail.trim();
+      const formData = new FormData();
+      formData.append('access_key', '90dffb20-272a-4c13-b93f-71a058fce96e');
+      formData.append('subject', `[Khang Music] ${category} (${platform})`);
+      formData.append('from_name', contact || 'Người dùng Khang Music');
+      if (contact.includes('@')) {
+        formData.append('email', contact);
+      }
+      formData.append(
+        'message',
+        `Loại: ${category}\nNền tảng: ${platform}\nLiên hệ: ${contact || 'Ẩn danh'}\n\n${message.trim()}`
+      );
+
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          access_key: '90dffb20-272a-4c13-b93f-71a058fce96e',
-          subject: `[Khang Music] ${category} (${platform})`,
-          from_name: contact || 'Người dùng Khang Music',
-          ...(contact.includes('@') ? { replyto: contact } : {}),
-          loai: category,
-          nen_tang: platform,
-          lien_he: contact || 'Ẩn danh',
-          message: message.trim(),
-          botcheck: honeypot,
-        }),
+        body: formData,
         signal: controller.signal,
       });
 
@@ -345,10 +341,11 @@ export function FeedbackModal({
     } catch (err) {
       setStatus('error');
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      const detail = err instanceof Error ? err.message : '';
       setErrorMsg(
         isAbort
           ? 'Kết nối chậm (quá 10 giây). Vui lòng thử lại hoặc gửi nhanh qua Email bên dưới.'
-          : 'Không thể gửi tự động lúc này. Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.'
+          : `Không thể gửi tự động (${detail || 'lỗi mạng'}). Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.`
       );
     } finally {
       window.clearTimeout(timer);
@@ -387,17 +384,6 @@ export function FeedbackModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Anti-spam honeypot */}
-          <input
-            type="text"
-            name="_honey"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-            tabIndex={-1}
-            autoComplete="off"
-            className="hidden"
-          />
-
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
