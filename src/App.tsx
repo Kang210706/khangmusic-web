@@ -129,7 +129,7 @@ function ShaCopyBadge({
         onCopy();
       }}
       title={`Sao chép SHA-256: ${sha256}`}
-      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-200"
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-200"
     >
       {copied ? (
         <>
@@ -202,19 +202,6 @@ export function App() {
     } catch {
       // Ignore clipboard permission errors
     }
-  };
-
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    if (liteMode || e.pointerType === 'touch') return;
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    el.style.setProperty('--spot-opacity', '1');
-  };
-
-  const handleCardPointerLeave = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    e.currentTarget.style.setProperty('--spot-opacity', '0');
   };
 
   const mobileVersion = mobileInfo?.version || siteConfig.android.fallbackVersion;
@@ -342,40 +329,17 @@ export function App() {
       {/* 2. MAIN HERO, DOWNLOAD GRID, SHOWCASE, INSTALL GUIDE & FEEDBACK BANNER */}
       <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
         {/* Synced App Squircle Emblem */}
-        <div className="relative mb-5">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 rounded-[26px] bg-sky-400/20 blur-xl"
-          />
+        <div className="mb-5">
           <img
             src="/icon.png"
             alt="Khang Music App Icon"
             fetchPriority="high"
-            className="relative h-16 w-16 rounded-[18px] shadow-[0_18px_46px_-10px_rgba(56,189,248,0.45)] ring-1 ring-white/25 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
+            className="h-16 w-16 rounded-[18px] shadow-[0_14px_32px_-8px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
           />
         </div>
 
-        {/* Platform Badge */}
-        <span className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-300">
-          <span className="flex h-3 items-end gap-[2.5px]" aria-hidden="true">
-            <span
-              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
-              style={{ animationDelay: '0ms' }}
-            />
-            <span
-              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#67E8F9]"
-              style={{ animationDelay: '180ms' }}
-            />
-            <span
-              className="animate-eq-bar h-full w-[2px] rounded-full bg-[#38BDF8]"
-              style={{ animationDelay: '340ms' }}
-            />
-          </span>
-          <span>{siteConfig.brand.badge}</span>
-        </span>
-
-        {/* Animated Gradient Brand Title */}
-        <h1 className="text-metallic-shimmer mt-4 text-5xl font-extrabold tracking-tight drop-shadow-[0_0_32px_rgba(56,189,248,0.38)] sm:text-7xl">
+        {/* Crisp Solid Brand Title */}
+        <h1 className="text-5xl font-extrabold tracking-[-0.03em] text-[#F8FAFC] sm:text-7xl">
           {siteConfig.brand.title}
         </h1>
 
@@ -394,8 +358,6 @@ export function App() {
             target={release.isDirectFile ? undefined : '_blank'}
             rel={release.isDirectFile ? undefined : 'noreferrer'}
             onClick={() => handleDownloadClick('windows')}
-            onPointerMove={handleCardPointerMove}
-            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isWin
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -420,7 +382,7 @@ export function App() {
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isWin && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}
@@ -457,8 +419,6 @@ export function App() {
             href={androidUrl}
             download={siteConfig.android.fileName}
             onClick={() => handleDownloadClick('android')}
-            onPointerMove={handleCardPointerMove}
-            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isAndroid
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -483,7 +443,7 @@ export function App() {
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isAndroid && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}
@@ -520,8 +480,6 @@ export function App() {
             href={iosUrl}
             download={siteConfig.ios.fileName}
             onClick={() => handleDownloadClick('ios')}
-            onPointerMove={handleCardPointerMove}
-            onPointerLeave={handleCardPointerLeave}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
               isIos
                 ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
@@ -546,7 +504,7 @@ export function App() {
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isIos && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}

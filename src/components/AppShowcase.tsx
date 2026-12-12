@@ -207,7 +207,7 @@ export function AppShowcase({
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
               </div>
-              <span className="font-mono text-[10px] tracking-wide text-slate-400">
+              <span className="font-mono text-[11px] tracking-wide text-slate-400">
                 Khang Music — Windows Desktop
               </span>
               <span className="w-8" aria-hidden="true" />

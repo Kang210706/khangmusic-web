@@ -58,49 +58,6 @@
   animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes metallic-shimmer {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.text-metallic-shimmer {
-  background-image: linear-gradient(
-    110deg,
-    #ffffff 0%,
-    #e0f2fe 30%,
-    #38bdf8 50%,
-    #e0f2fe 70%,
-    #ffffff 100%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: metallic-shimmer 6s ease-in-out infinite;
-}
-
-@keyframes eq-bar-bounce {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.animate-eq-bar {
-  transform-origin: bottom center;
-  animation: eq-bar-bounce 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
 .studio-card {
   position: relative;
   overflow: hidden;
@@ -112,20 +69,6 @@
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
 }
 
-.studio-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--spot-opacity, 0);
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(56, 189, 248, 0.14),
-    transparent 65%
-  );
-  transition: opacity 0.2s ease;
-}
-
 .studio-card:hover {
   transform: translateY(-2px);
   border-color: rgba(56, 189, 248, 0.45);
@@ -133,10 +76,6 @@
 
 .studio-card:active {
   transform: scale(0.985);
-}
-
-.lite-mode .studio-card::after {
-  display: none;
 }
 
 .cta-shine {

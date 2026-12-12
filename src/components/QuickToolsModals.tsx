@@ -244,7 +244,7 @@ export function ChangelogModal({
               <Smartphone className="h-3.5 w-3.5 text-[#38BDF8]" />
               Mobile (Android &amp; iOS) v{mobileVersion}
             </span>
-            <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] text-sky-200">
+            <span className="rounded-full border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] text-sky-200">
               Build {buildNumber} • {releaseDate}
             </span>
           </div>
