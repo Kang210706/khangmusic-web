@@ -330,12 +330,18 @@ export function FeedbackModal({
         signal: controller.signal,
       });
 
-      const data = (await res.json().catch(() => null)) as {
-        success?: boolean;
-        message?: string;
-      } | null;
+      const raw = await res.text();
+      let data: { success?: boolean; message?: string } | null = null;
+      try {
+        data = JSON.parse(raw) as { success?: boolean; message?: string };
+      } catch {
+        data = null;
+      }
 
-      if (!res.ok || data?.success !== true) {
+      const ok =
+        res.ok &&
+        (data?.success === true || raw.includes('Form submitted successfully'));
+      if (!ok) {
         throw new Error(data?.message || `HTTP ${res.status}`);
       }
       setStatus('sent');
