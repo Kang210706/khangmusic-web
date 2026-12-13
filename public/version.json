@@ -1,13 +1,13 @@
 {
-  "version": "5.0.0",
-  "buildNumber": 12,
+  "version": "5.0.1",
+  "buildNumber": 13,
   "releaseDate": "2026-12-13",
-  "releaseNotes": "- Sửa dứt điểm lỗi phát nhạc không tiếng (lọc chặt luồng audio thực, loại trừ video-only) và tăng tốc độ khởi phát nhạc lạnh tức thì.\n- Nâng cấp trình phát nhạc với khung ảnh bìa studio đối xứng, hiệu ứng morph logo mở app mượt mà trên máy yếu và ảnh Lyrics Card nghệ thuật mới.\n- Làm sạch tên bài hát / nghệ sĩ trong Wrapped, đồng bộ 2 chiều qua Supabase và đổi biểu tượng tài khoản sang icon người dùng tinh gọn.",
+  "releaseNotes": "- Sửa dứt điểm lỗi khựng/không phát được bài tiếp theo sau vài bài đầu (proxy cục bộ, crossfade 2 deck, AudioSession & InnerTube).\n- Sửa nút Chia sẻ thẻ Lyrics Card để xuất ảnh PNG và mở trình chia sẻ hệ thống chuẩn trên cả Android & iOS.\n- Đồng bộ hiệu ứng chuyển ảnh bìa mượt mà từ (crossfade + 2) giây cuối bài và thay các chấm tròn bằng icon thương hiệu Spotify, YouTube, SoundCloud & Lời bài hát.",
   "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
-  "androidSize": 65791142,
-  "androidSha256": "476788ab1ed5007a47ef36149e462cb2791792128753af7f9e20ad4b412566d2",
+  "androidSize": 66201714,
+  "androidSha256": "91c9d48d8c76ca55c7bf4669df2e3baf100395213ede4ad3375f54afe43b387f",
   "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-  "iosSize": 9595484,
-  "iosSha256": "d05275dce4adfe87e24f0043f057fecb3ae79f742359ba725cf52f9cafada82e",
+  "iosSize": 9671632,
+  "iosSha256": "c2c05b991396c4ac6c0d437a16d3dd354c1d521dcfefe695d4ed415c75fe253b",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }

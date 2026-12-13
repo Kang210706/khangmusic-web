@@ -251,7 +251,7 @@ export function ChangelogModal({
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
               (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
-              '- Khắc phục triệt để lỗi không phát tiếng (luồng video VP9) trên Android & iOS.\n- Tối ưu tốc độ tải nhạc lạnh tức thì và proxy âm thanh mượt mà.\n- Làm mới hiệu ứng mở app, trình phát, Lyric Card và Wrapped v5.0.0.'}
+              '- Sửa dứt điểm lỗi khựng/không phát được bài tiếp theo sau vài bài đầu (proxy, crossfade, AudioSession & InnerTube).\n- Sửa nút Chia sẻ thẻ Lyrics Card trên Android & iOS và đồng bộ chuyển ảnh bìa mượt từ (crossfade + 2)s cuối bài.\n- Thay các chấm tròn bằng icon thương hiệu Spotify, YouTube, SoundCloud & Lời bài hát (v5.0.1).'}
           </p>
         </div>
 

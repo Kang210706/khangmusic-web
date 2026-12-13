@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "5.0.0",
-          "buildVersion": "12",
+          "version": "5.0.1",
+          "buildVersion": "13",
           "date": "2026-12-13",
-          "localizedDescription": "Sửa dứt điểm lỗi phát nhạc mất tiếng, tối ưu tốc độ tải nhạc lạnh tức thì, nâng cấp khung trình phát đối xứng, hiệu ứng morph logo mượt máy yếu, Lyrics Card nghệ thuật mới và Wrapped sạch đẹp.",
+          "localizedDescription": "Sửa lỗi khựng không phát được bài tiếp theo, sửa nút Chia sẻ thẻ Lyrics Card trên iOS & Android, đồng bộ hiệu ứng chuyển ảnh bìa (crossfade + 2)s mượt máy yếu và nâng cấp icon thương hiệu Spotify, YouTube, SoundCloud & Lời bài hát.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9595484
+          "size": 9671632
         }
       ],
       "appPermissions": {

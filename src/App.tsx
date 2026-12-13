@@ -646,7 +646,7 @@ export function App() {
         {activeModal === 'changelog' && (
           <ChangelogModal
             mobileVersion={mobileVersion}
-            buildNumber={mobileInfo?.buildNumber ?? 12}
+            buildNumber={mobileInfo?.buildNumber ?? 13}
             releaseDate={mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate}
             releaseNotes={mobileInfo?.releaseNotes ?? ''}
             windowsVersion={windowsBadge}
