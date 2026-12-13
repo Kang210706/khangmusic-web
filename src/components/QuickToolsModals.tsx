@@ -251,7 +251,7 @@ export function ChangelogModal({
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
               (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
-              '- Sửa triệt để lỗi tự chuyển bài khi tắt màn hình / chạy nền trên iOS & Android (giữ foreground service, background task và hardware queue hoạt động ổn định).\n- Sửa triệt để hệ thống DSP (EQ 10 dải tần, Reverb, Bass Boost, 8D Audio) tác động thực tế trên cả iOS & Android (v5.0.4).'}
+              '- Sửa triệt để lỗi tắt màn hình phát hết bài bị đứng im hoặc phát nhầm thứ tự, đồng thời đồng bộ chính xác thông tin bài hát và trạng thái phát trên màn hình khóa (iOS & Android).\n- Hỗ trợ nạp các bài kế tiếp vào hardware queue theo đúng thứ tự danh sách phát và giữ trạng thái phát mượt khi chuyển bài chạy nền (v5.0.5).'}
           </p>
         </div>
 

@@ -1,13 +1,13 @@
 {
-  "version": "5.0.4",
-  "buildNumber": 16,
+  "version": "5.0.5",
+  "buildNumber": 17,
   "releaseDate": "2026-12-13",
-  "releaseNotes": "- Sửa triệt để lỗi tự chuyển bài khi tắt màn hình / chạy nền trên iOS & Android (giữ foreground service, background task và hardware queue hoạt động ổn định, không đụng luồng load nhạc).\n- Sửa triệt để hệ thống DSP (EQ 10 dải tần, Reverb, Bass Boost, 8D Audio) trên cả iOS (MTAudioProcessingTap hỗ trợ cả Float32 & Int16 + swizzle AVPlayer.rate) và Android (loại bỏ xung đột Equalizer/DynamicsProcessing và sửa 8D LFO).",
+  "releaseNotes": "- Sửa triệt để lỗi tắt màn hình phát hết bài bị đứng im hoặc phát nhầm thứ tự, đồng thời đồng bộ chính xác tên bài, thời lượng, ảnh bìa và vị trí phát trên màn hình khóa (iOS & Android).\n- Hỗ trợ nạp các bài kế tiếp (cả offline, cache và stream qua proxy/URI) vào hardware queue theo đúng thứ tự danh sách phát và giữ trạng thái phát mượt khi chuyển bài chạy nền.",
   "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
   "androidSize": 66463858,
-  "androidSha256": "5e1451411727a78c3458fac1c5672fb117665f75946576ef04c2bd33f777393a",
+  "androidSha256": "56ed8c8cb27e1294c4cdbf820e77b44a6424b095c6ddef217f2b45f20c0b11a2",
   "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-  "iosSize": 9706396,
-  "iosSha256": "73a9d2c88770aee8919f5b3b41b7d9284f170555d570959c2177ebf67dc4c1b5",
+  "iosSize": 9705622,
+  "iosSha256": "b31f2c02dce3545204da55c2cc8044a1d2d6e50dd9235c8ddefbb63d6e213f1f",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }
