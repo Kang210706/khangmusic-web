@@ -251,7 +251,7 @@ export function ChangelogModal({
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
               (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
-              '- Sửa triệt để lỗi bấm chọn/chuyển bài mới lúc phát được lúc không và lỗi kẹt toàn bộ luồng phát sau khi một bài gặp sự cố trên cả iOS & Android.\n- Bổ sung giới hạn timeout an toàn cho các lệnh điều khiển trình phát và audio session trong KhangAudioHandler.\n- Tự động khởi tạo lại proxy cục bộ, giới hạn chính xác byte Range cho AVPlayer trên iOS, hủy ngay kết nối treo khi chuyển bài và hoàn thiện phục hồi lỗi ở AppState (v5.0.3).'}
+              '- Sửa triệt để lỗi tự chuyển bài khi tắt màn hình / chạy nền trên iOS & Android (giữ foreground service, background task và hardware queue hoạt động ổn định).\n- Sửa triệt để hệ thống DSP (EQ 10 dải tần, Reverb, Bass Boost, 8D Audio) tác động thực tế trên cả iOS & Android (v5.0.4).'}
           </p>
         </div>
 

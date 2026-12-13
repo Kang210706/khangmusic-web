@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "5.0.3",
-          "buildVersion": "15",
+          "version": "5.0.4",
+          "buildVersion": "16",
           "date": "2026-12-13",
-          "localizedDescription": "Sửa triệt để lỗi chuyển bài lúc được lúc không và lỗi kẹt toàn bộ luồng phát sau khi một bài gặp sự cố trên iOS & Android; nâng cao độ ổn định proxy cục bộ, Range AVPlayer và phục hồi lỗi ở AppState.",
+          "localizedDescription": "Sửa triệt để lỗi tự chuyển bài khi tắt màn hình / chạy nền và sửa hiệu ứng âm thanh DSP (EQ 10 dải tần, Reverb, Bass Boost, 8D Audio) tác động thực tế trên iOS & Android.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9703185
+          "size": 9706396
         }
       ],
       "appPermissions": {
