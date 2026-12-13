@@ -32,7 +32,7 @@ export function InstallGuidePanel({
     <section
       id="install"
       aria-label={siteConfig.installGuide.title}
-      className="cv-auto relative mt-7 w-full overflow-hidden rounded-[22px] border border-white/[0.09] bg-gradient-to-b from-[#0F172A]/90 to-[#090D16]/95 p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] sm:p-6"
+      className="cv-auto relative mt-7 w-full overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#0D111A] p-5 text-left shadow-xl shadow-black/50 sm:p-6"
     >
       <div
         aria-hidden="true"

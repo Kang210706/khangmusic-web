@@ -51,7 +51,7 @@ function ModalShell({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md overflow-hidden rounded-[22px] border border-white/15 bg-gradient-to-b from-[#0F172A] to-[#080C14] p-5 text-left shadow-2xl sm:p-6"
+        className="relative w-full max-w-md overflow-hidden rounded-[22px] border border-white/15 bg-[#0D111A] p-5 text-left shadow-2xl shadow-black/70 sm:p-6"
       >
         <div
           aria-hidden="true"
@@ -278,9 +278,11 @@ export function ChangelogModal({
  * ========================================================================== */
 export function FeedbackModal({
   defaultPlatform,
+  onOpenLegal,
   onClose,
 }: {
   defaultPlatform: 'windows' | 'android' | 'ios';
+  onOpenLegal?: (tab: 'privacy' | 'terms') => void;
   onClose: () => void;
 }) {
   const [category, setCategory] = useState<'Báo lỗi' | 'Đề xuất' | 'Góp ý'>('Góp ý');
@@ -293,11 +295,18 @@ export function FeedbackModal({
   );
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consentAccepted) {
+      setErrorMsg(
+        'Vui lòng tích chọn đồng ý xử lý dữ liệu cá nhân theo Chính sách bảo mật trước khi gửi.'
+      );
+      return;
+    }
     if (message.trim().length < 5) {
       setErrorMsg('Vui lòng nhập nội dung góp ý ít nhất 5 ký tự.');
       return;
@@ -468,6 +477,59 @@ export function FeedbackModal({
             />
           </div>
 
+          <div className="rounded-xl border border-white/10 bg-[#07080C] p-3 text-xs leading-relaxed text-slate-300">
+            <p>
+              Thông tin góp ý (bao gồm email/tên nếu bạn nhập) được gửi tới{' '}
+              <span className="font-mono text-sky-300">{siteConfig.brand.email}</span> qua{' '}
+              <strong className="text-white">Web3Forms</strong> chỉ để tiếp nhận phản hồi và khắc
+              phục lỗi theo Luật 91/2025/QH15 &amp; Nghị định 356/2025/NĐ-CP.
+            </p>
+            <label
+              htmlFor="feedback-pdpl-consent"
+              className="mt-2.5 flex cursor-pointer items-start gap-2.5 text-xs text-slate-200"
+            >
+              <input
+                id="feedback-pdpl-consent"
+                type="checkbox"
+                checked={consentAccepted}
+                onChange={(e) => {
+                  setConsentAccepted(e.target.checked);
+                  if (e.target.checked && errorMsg) setErrorMsg('');
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-white/30 bg-[#0D111A] accent-[#38BDF8]"
+              />
+              <span>
+                Tôi đồng ý cho phép xử lý dữ liệu phản hồi theo{' '}
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault();
+                      onOpenLegal('privacy');
+                    }
+                  }}
+                  className="font-semibold text-sky-300 underline hover:text-sky-200"
+                >
+                  Chính sách bảo mật
+                </a>{' '}
+                và{' '}
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault();
+                      onOpenLegal('terms');
+                    }
+                  }}
+                  className="font-semibold text-sky-300 underline hover:text-sky-200"
+                >
+                  Điều khoản sử dụng
+                </a>
+                .
+              </span>
+            </label>
+          </div>
+
           {errorMsg && (
             <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
               <p>{errorMsg}</p>
@@ -485,8 +547,8 @@ export function FeedbackModal({
 
           <button
             type="submit"
-            disabled={status === 'sending'}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-2.5 text-sm font-bold text-[#05070B] transition-colors hover:bg-white disabled:opacity-60"
+            disabled={!consentAccepted || status === 'sending'}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-sm font-bold text-[#07080C] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             {status === 'sending' ? (
               <>

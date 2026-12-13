@@ -44,7 +44,7 @@ const MOBILE_SCREENS: ReadonlyArray<ScreenshotItem> = [
   {
     src: '/screenshots/mobile-player.webp',
     title: 'Trình phát',
-    caption: 'Chuyển bìa 3D & hẹn giờ ngủ',
+    caption: 'Bìa album sắc nét & hẹn giờ ngủ',
     width: 472,
     height: 1024,
   },
@@ -99,10 +99,8 @@ export function AppShowcase({
     if (!zoomed) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    window.dispatchEvent(new CustomEvent('khangmusic:pause-canvas'));
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.dispatchEvent(new CustomEvent('khangmusic:resume-canvas'));
     };
   }, [zoomed]);
 
@@ -118,7 +116,7 @@ export function AppShowcase({
     <section
       id="showcase"
       aria-label="Giao diện ứng dụng"
-      className="cv-auto relative mt-8 w-full overflow-hidden rounded-[22px] border border-white/[0.09] bg-gradient-to-b from-[#0F172A]/90 to-[#090D16]/95 p-5 text-left shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] sm:p-6"
+      className="cv-auto relative mt-8 w-full overflow-hidden rounded-[22px] border border-white/[0.09] bg-[#0D111A] p-5 text-left shadow-xl shadow-black/50 sm:p-6"
     >
       <div
         aria-hidden="true"

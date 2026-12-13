@@ -4,17 +4,18 @@
 
 @layer base {
   :root {
-    --bg-obsidian: #05070B;
-    --bg-surface: #0B1120;
-    --accent-cyan: #38BDF8;
-    --accent-blue: #0EA5E9;
-    --ice-white: #F0F9FF;
+    --bg-obsidian: #07080c;
+    --bg-panel: #10131b;
+    --bg-card: #151923;
+    --accent-cyan: #38bdf8;
+    --accent-blue: #0ea5e9;
+    --ice-white: #f8fafc;
     color-scheme: dark;
   }
 
   html,
   body {
-    background-color: #05070B;
+    background-color: #07080c;
     color: var(--ice-white);
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -46,7 +47,7 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -55,18 +56,18 @@
 }
 
 .animate-fade-up {
-  animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Crisp obsidian studio surface without continuous GPU layer promotion or radial glow */
 .studio-card {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
-  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  will-change: transform;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+  background: linear-gradient(180deg, #131824 0%, #0c1018 100%);
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease-out;
 }
 
 .studio-card:hover {
@@ -75,40 +76,20 @@
 }
 
 .studio-card:active {
-  transform: scale(0.985);
+  transform: scale(0.99);
 }
 
-.cta-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -100%;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
-  transform: skewX(-20deg);
-  pointer-events: none;
-}
-
-.group:hover .cta-shine::after {
-  transform: translateX(360%) skewX(-20deg);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+/* Subtle static architectural studio grid using linear hairlines only */
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: 1px 520px;
-}
-
-.lite-mode *,
-.lite-mode *::before,
-.lite-mode *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.08s !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

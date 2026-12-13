@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.5.0",
-          "buildVersion": "10",
-          "date": "2026-12-10",
-          "localizedDescription": "Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 trên Android & iOS, tối ưu tải nhạc <1s và giữ nguyên EQ/Vang/8D Audio tác động thực.",
+          "version": "3.6.0",
+          "buildVersion": "11",
+          "date": "2026-12-13",
+          "localizedDescription": "Phát nhạc đa client YouTube bền vững không đứng nhạc, tối ưu âm thanh theo mạng, giao diện Obsidian mượt máy yếu với morph logo và tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9462806
+          "size": 9527960
         }
       ],
       "appPermissions": {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { track } from '@vercel/analytics';
 import {
   Check,
@@ -8,13 +8,13 @@ import {
   History,
   MessageSquarePlus,
   QrCode,
+  ShieldCheck,
   Smartphone,
-  Zap,
 } from 'lucide-react';
-import { AcousticElectronCanvas } from './components/AcousticElectronCanvas';
 import { AppShowcase } from './components/AppShowcase';
 import { Footer } from './components/Footer';
 import { InstallGuidePanel } from './components/InstallGuidePanel';
+import type { LegalTab } from './components/LegalModal';
 import { siteConfig } from './config/siteConfig';
 import { useGitHubReleases } from './hooks/useGitHubReleases';
 
@@ -26,6 +26,9 @@ const ChangelogModal = lazy(() =>
 );
 const FeedbackModal = lazy(() =>
   import('./components/QuickToolsModals').then((m) => ({ default: m.FeedbackModal }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((m) => ({ default: m.LegalModal }))
 );
 
 type UserPlatform = 'windows' | 'android' | 'ios';
@@ -56,16 +59,13 @@ function detectUserPlatform(): UserPlatform {
   return 'windows';
 }
 
-function detectInitialLiteMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const saved = window.localStorage.getItem('khangmusic_lite_mode');
-    if (saved === '1') return true;
-    if (saved === '0') return false;
-    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  } catch {
-    return false;
-  }
+function detectInitialLegalTab(): LegalTab | null {
+  if (typeof window === 'undefined') return null;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  if (path === '/privacy' || hash === '#privacy') return 'privacy';
+  if (path === '/terms' || hash === '#terms') return 'terms';
+  return null;
 }
 
 function formatBytes(bytes?: number | null): string | null {
@@ -129,16 +129,16 @@ function ShaCopyBadge({
         onCopy();
       }}
       title={`Sao chép SHA-256: ${sha256}`}
-      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-200"
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-200"
     >
       {copied ? (
         <>
-          <Check className="h-2.5 w-2.5 text-emerald-400" />
+          <Check className="h-3 w-3 text-emerald-400" />
           <span className="text-emerald-300">Đã chép SHA</span>
         </>
       ) : (
         <>
-          <Copy className="h-2.5 w-2.5" />
+          <Copy className="h-3 w-3" />
           <span>{shortSha(sha256)}</span>
         </>
       )}
@@ -149,10 +149,10 @@ function ShaCopyBadge({
 export function App() {
   const release = useGitHubReleases();
   const [userPlatform] = useState<UserPlatform>(detectUserPlatform);
-  const [liteMode, setLiteMode] = useState<boolean>(detectInitialLiteMode);
   const [mobileInfo, setMobileInfo] = useState<MobileVersionInfo | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<'qr' | 'changelog' | 'feedback' | null>(null);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(detectInitialLegalTab);
 
   useEffect(() => {
     let active = true;
@@ -171,22 +171,32 @@ export function App() {
     };
   }, []);
 
-  const toggleLiteMode = () => {
-    setLiteMode((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('khangmusic_lite_mode', next ? '1' : '0');
-      } catch {
-        // Ignore storage restrictions
-      }
-      return next;
-    });
-  };
+  useEffect(() => {
+    const onPopState = () => {
+      setLegalTab(detectInitialLegalTab());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openLegal = useCallback((tab: LegalTab) => {
+    setLegalTab(tab);
+    const targetPath = tab === 'privacy' ? '/privacy' : '/terms';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
+
+  const closeLegal = useCallback(() => {
+    setLegalTab(null);
+    const path = window.location.pathname.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    if (path === '/privacy' || path === '/terms' || hash === '#privacy' || hash === '#terms') {
+      window.history.pushState(null, '', '/');
+    }
+  }, []);
 
   const handleDownloadClick = (platform: UserPlatform) => {
-    if (!liteMode) {
-      window.dispatchEvent(new CustomEvent('khangmusic:pulse'));
-    }
     try {
       track('download', { platform });
     } catch {
@@ -232,7 +242,7 @@ export function App() {
   const renderCardMeta = (key: string, meta: DownloadCardMeta) => {
     const parts = [meta.sizeLabel, meta.dateLabel].filter(Boolean).join(' • ');
     return (
-      <div className="mt-3 flex min-h-[22px] flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div className="mt-3 flex min-h-[24px] flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <span className="tabular-nums">{parts || 'Bản phát hành chính thức'}</span>
         {meta.sha256 && (
           <ShaCopyBadge
@@ -251,23 +261,29 @@ export function App() {
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] flex-col items-center justify-between px-4 py-4 sm:px-6 sm:py-6 ${
-        liteMode ? 'lite-mode' : ''
-      }`}
+      className="relative flex min-h-[100dvh] flex-col items-center justify-between bg-[#07080C] px-4 py-4 sm:px-6 sm:py-6"
       style={{ touchAction: 'pan-y' }}
     >
-      <AcousticElectronCanvas liteMode={liteMode} paused={activeModal !== null} />
+      {/* Crisp static studio grid background (zero JS loops, zero radial glow) */}
+      <div
+        aria-hidden="true"
+        className="studio-grid-bg pointer-events-none fixed inset-0 z-0 opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-transparent via-[#07080C]/45 to-[#07080C]"
+      />
 
-      {/* 1. FLOATING STUDIO HEADER */}
-      <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-2 rounded-2xl border border-white/[0.09] bg-[#080C15]/90 px-3.5 py-2.5 shadow-lg shadow-black/40 sm:px-4">
+      {/* 1. STUDIO NAVIGATION BAR */}
+      <header className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-3 rounded-2xl border border-white/[0.09] bg-[#0D111A] px-3.5 py-2.5 shadow-lg shadow-black/50 sm:px-4">
         <a href="/" className="flex items-center gap-2.5 focus:outline-none">
           <img
             src="/icon.png"
             alt="Khang Music Logo"
-            className="h-8 w-8 rounded-[9px] shadow-[0_2px_12px_rgba(255,255,255,0.16)]"
+            className="h-8 w-8 rounded-[9px] border border-white/15"
           />
           <div className="flex items-baseline gap-1.5">
-            <span className="text-[17px] font-bold tracking-tight text-white">Khang</span>
+            <span className="text-[17px] font-bold tracking-tight text-[#F8FAFC]">Khang</span>
             <span className="text-[11px] font-semibold tracking-[0.22em] text-slate-400">
               MUSIC
             </span>
@@ -284,6 +300,16 @@ export function App() {
           <a href="#install" className="transition-colors hover:text-sky-300">
             Cài đặt
           </a>
+          <a
+            href="/privacy"
+            onClick={(e) => {
+              e.preventDefault();
+              openLegal('privacy');
+            }}
+            className="transition-colors hover:text-sky-300"
+          >
+            Bảo mật
+          </a>
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -294,22 +320,6 @@ export function App() {
           >
             <MessageSquarePlus className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>Góp ý</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleLiteMode}
-            title={liteMode ? 'Bật hiệu ứng nền' : 'Bật chế độ nhẹ cho máy yếu'}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 ${
-              liteMode
-                ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                : 'border-white/12 bg-white/[0.04] text-slate-300 hover:border-sky-400/50 hover:text-white'
-            }`}
-          >
-            <Zap className="h-3.5 w-3.5 text-[#38BDF8]" />
-            <span className="hidden sm:inline">
-              {liteMode ? 'Chế độ nhẹ: Bật' : 'Chế độ nhẹ'}
-            </span>
           </button>
 
           <a
@@ -326,7 +336,7 @@ export function App() {
         </div>
       </header>
 
-      {/* 2. MAIN HERO, DOWNLOAD GRID, SHOWCASE, INSTALL GUIDE & FEEDBACK BANNER */}
+      {/* 2. HERO, 3-PLATFORM BENTO DOWNLOAD GRID, SHOWCASE, INSTALL GUIDE & FEEDBACK */}
       <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
         {/* Synced App Squircle Emblem */}
         <div className="mb-5">
@@ -334,11 +344,11 @@ export function App() {
             src="/icon.png"
             alt="Khang Music App Icon"
             fetchPriority="high"
-            className="h-16 w-16 rounded-[18px] shadow-[0_14px_32px_-8px_rgba(0,0,0,0.85)] ring-1 ring-white/15 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
+            className="h-16 w-16 rounded-[18px] border border-white/15 shadow-xl shadow-black/60 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
           />
         </div>
 
-        {/* Crisp Solid Brand Title */}
+        {/* Crisp Solid Brand Title (No eyebrow chip, no gradient-clipped text) */}
         <h1 className="text-5xl font-extrabold tracking-[-0.03em] text-[#F8FAFC] sm:text-7xl">
           {siteConfig.brand.title}
         </h1>
@@ -347,11 +357,12 @@ export function App() {
           {siteConfig.brand.subtitle}
         </p>
 
+        <p className="mt-2 text-xs font-medium tracking-wide text-slate-400">
+          Không quảng cáo • EQ 10 dải tần, Reverb &amp; 8D Audio • Đồng bộ thư viện đa thiết bị
+        </p>
+
         {/* Elevated 3-Platform Bento Download Grid */}
-        <div
-          id="download"
-          className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3"
-        >
+        <div id="download" className="mt-8 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
           {/* Windows Card */}
           <a
             href={release.windowsUrl}
@@ -359,15 +370,13 @@ export function App() {
             rel={release.isDirectFile ? undefined : 'noreferrer'}
             onClick={() => handleDownloadClick('windows')}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
-              isWin
-                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
-                : ''
+              isWin ? 'border-sky-400/50' : ''
             }`}
           >
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
-                isWin ? 'via-sky-400/85' : 'via-white/25'
+                isWin ? 'via-sky-400/80' : 'via-white/20'
               } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
@@ -375,14 +384,14 @@ export function App() {
                 className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
                   isWin
                     ? 'border-sky-400/35 bg-sky-400/15'
-                    : 'border-white/10 bg-white/[0.06]'
+                    : 'border-white/10 bg-white/[0.05]'
                 }`}
               >
                 <WindowsIcon className="h-5 w-5" />
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isWin && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}
@@ -393,7 +402,7 @@ export function App() {
             </div>
 
             <div className="mt-5">
-              <h2 className="text-lg font-bold text-white">Windows Desktop</h2>
+              <h2 className="text-lg font-bold text-[#F8FAFC]">Windows Desktop</h2>
               <p className="mt-1 text-xs text-slate-300">
                 Trình cài đặt .exe • Windows 10/11 (64-bit)
               </p>
@@ -403,13 +412,11 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isWin
-                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
-                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+                  ? 'bg-[#F8FAFC] text-[#07080C] shadow-md shadow-black/40 group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.06] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
-              <Download
-                className={`h-4 w-4 ${isWin ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`}
-              />
+              <Download className={`h-4 w-4 ${isWin ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`} />
               <span>Tải cho Windows</span>
             </div>
           </a>
@@ -420,15 +427,13 @@ export function App() {
             download={siteConfig.android.fileName}
             onClick={() => handleDownloadClick('android')}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
-              isAndroid
-                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
-                : ''
+              isAndroid ? 'border-sky-400/50' : ''
             }`}
           >
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
-                isAndroid ? 'via-sky-400/85' : 'via-white/25'
+                isAndroid ? 'via-sky-400/80' : 'via-white/20'
               } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
@@ -436,14 +441,14 @@ export function App() {
                 className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
                   isAndroid
                     ? 'border-sky-400/35 bg-sky-400/15'
-                    : 'border-white/10 bg-white/[0.06]'
+                    : 'border-white/10 bg-white/[0.05]'
                 }`}
               >
                 <Smartphone className="h-5 w-5" />
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isAndroid && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}
@@ -454,7 +459,7 @@ export function App() {
             </div>
 
             <div className="mt-5">
-              <h2 className="text-lg font-bold text-white">Android</h2>
+              <h2 className="text-lg font-bold text-[#F8FAFC]">Android</h2>
               <p className="mt-1 text-xs text-slate-400">
                 Gói cài đặt trực tiếp .apk • Android 8.0+
               </p>
@@ -464,8 +469,8 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isAndroid
-                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
-                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+                  ? 'bg-[#F8FAFC] text-[#07080C] shadow-md shadow-black/40 group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.06] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
               <Download
@@ -481,15 +486,13 @@ export function App() {
             download={siteConfig.ios.fileName}
             onClick={() => handleDownloadClick('ios')}
             className={`studio-card group flex flex-col justify-between p-6 text-left ${
-              isIos
-                ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.15] via-[#0B1120] to-[#080C16]'
-                : ''
+              isIos ? 'border-sky-400/50' : ''
             }`}
           >
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent ${
-                isIos ? 'via-sky-400/85' : 'via-white/25'
+                isIos ? 'via-sky-400/80' : 'via-white/20'
               } to-transparent`}
             />
             <div className="flex items-start justify-between gap-2">
@@ -497,14 +500,14 @@ export function App() {
                 className={`flex h-11 w-11 items-center justify-center rounded-xl border text-[#38BDF8] ${
                   isIos
                     ? 'border-sky-400/35 bg-sky-400/15'
-                    : 'border-white/10 bg-white/[0.06]'
+                    : 'border-white/10 bg-white/[0.05]'
                 }`}
               >
                 <AppleIcon className="h-5 w-5" />
               </div>
               <div className="flex flex-wrap items-center justify-end gap-1.5">
                 {isIos && (
-                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                  <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
                     Thiết bị của bạn
                   </span>
                 )}
@@ -515,7 +518,7 @@ export function App() {
             </div>
 
             <div className="mt-5">
-              <h2 className="text-lg font-bold text-white">iOS / iPadOS</h2>
+              <h2 className="text-lg font-bold text-[#F8FAFC]">iOS / iPadOS</h2>
               <p className="mt-1 text-xs text-slate-400">
                 File .ipa • AltStore / SideStore
               </p>
@@ -525,24 +528,22 @@ export function App() {
             <div
               className={`mt-5 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-colors ${
                 isIos
-                  ? 'cta-shine bg-[#F0F9FF] text-[#05070B] shadow-md group-hover:bg-white'
-                  : 'border border-white/15 bg-white/[0.07] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
+                  ? 'bg-[#F8FAFC] text-[#07080C] shadow-md shadow-black/40 group-hover:bg-white'
+                  : 'border border-white/15 bg-white/[0.06] text-white group-hover:border-sky-400/50 group-hover:bg-sky-500/20'
               }`}
             >
-              <Download
-                className={`h-4 w-4 ${isIos ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`}
-              />
+              <Download className={`h-4 w-4 ${isIos ? 'text-[#0EA5E9]' : 'text-[#38BDF8]'}`} />
               <span>Tải cho iOS</span>
             </div>
           </a>
         </div>
 
-        {/* Subtle Quick Action Bar */}
+        {/* Quick Action Bar */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={() => setActiveModal('qr')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0D111A] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
           >
             <QrCode className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>Quét QR tải trên điện thoại</span>
@@ -551,10 +552,19 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveModal('changelog')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0B0F1A]/90 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0D111A] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
           >
             <History className="h-3.5 w-3.5 text-[#38BDF8]" />
             <span>Lịch sử phiên bản</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openLegal('privacy')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0D111A] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-sky-400/50 hover:text-white"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <span>Bảo mật dữ liệu (VN PDPL)</span>
           </button>
         </div>
 
@@ -564,25 +574,26 @@ export function App() {
         {/* Tabbed Install Guide */}
         <InstallGuidePanel defaultTab={userPlatform} />
 
-        {/* Tasteful Dedicated Feedback Callout Card */}
+        {/* Dedicated Feedback Callout Card */}
         <section
           aria-label="Góp ý và báo lỗi"
-          className="cv-auto relative mt-7 flex w-full flex-col items-start justify-between gap-4 overflow-hidden rounded-[22px] border border-sky-400/25 bg-gradient-to-r from-[#0F172A]/95 via-[#0B1120]/95 to-sky-950/35 p-5 text-left shadow-xl sm:flex-row sm:items-center sm:p-6"
+          className="cv-auto relative mt-7 flex w-full flex-col items-start justify-between gap-4 overflow-hidden rounded-[22px] border border-white/[0.1] bg-[#0D111A] p-5 text-left shadow-xl shadow-black/50 sm:flex-row sm:items-center sm:p-6"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/60 to-transparent"
+            className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/50 to-transparent"
           />
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-400/30 bg-sky-500/15 text-[#38BDF8]">
               <MessageSquarePlus className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white sm:text-base">
+              <h2 className="text-sm font-bold text-[#F8FAFC] sm:text-base">
                 Góp ý &amp; Báo lỗi trực tiếp
               </h2>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-300">
-                Gặp lỗi phát nhạc hoặc muốn thêm tính năng mới? Gửi thẳng phản hồi về hộp thư của Khang.
+                Gặp lỗi phát nhạc hoặc muốn thêm tính năng mới? Gửi thẳng phản hồi về hộp thư của
+                Khang.
               </p>
             </div>
           </div>
@@ -590,7 +601,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveModal('feedback')}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F0F9FF] px-4 py-2.5 text-xs font-bold text-[#05070B] shadow-md transition-colors hover:bg-white sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#07080C] shadow-md shadow-black/40 transition-colors hover:bg-white sm:text-sm"
           >
             <MessageSquarePlus className="h-4 w-4 text-[#0EA5E9]" />
             <span>Gửi góp ý ngay</span>
@@ -599,7 +610,7 @@ export function App() {
       </main>
 
       {/* 3. FOOTER */}
-      <Footer onOpenFeedback={() => setActiveModal('feedback')} />
+      <Footer onOpenFeedback={() => setActiveModal('feedback')} onOpenLegal={openLegal} />
 
       <Suspense fallback={null}>
         {activeModal === 'qr' && (
@@ -623,8 +634,12 @@ export function App() {
         {activeModal === 'feedback' && (
           <FeedbackModal
             defaultPlatform={userPlatform}
+            onOpenLegal={openLegal}
             onClose={() => setActiveModal(null)}
           />
+        )}
+        {legalTab && (
+          <LegalModal activeTab={legalTab} onTabChange={openLegal} onClose={closeLegal} />
         )}
       </Suspense>
     </div>

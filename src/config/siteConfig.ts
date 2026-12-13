@@ -49,10 +49,10 @@ export const siteConfig = {
     apkUrl:
       'https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk',
     fileName: 'KhangMusic.apk',
-    fallbackVersion: '3.5.0',
-    fallbackDate: '2026-12-10',
-    fallbackSizeBytes: 64935330,
-    fallbackSha256: '179583b1ea1fac800abd14cd995263d88580fa5b75dfb917192b44b81f697956',
+    fallbackVersion: '3.6.0',
+    fallbackDate: '2026-12-13',
+    fallbackSizeBytes: 65429898,
+    fallbackSha256: 'a34ca12608be186e7b4fc3dcce0c2877193249565c42aa7a6e8aa800f772607a',
   },
 
   // 3C. FILE CÀI ĐẶT IOS (.IPA)
@@ -60,10 +60,10 @@ export const siteConfig = {
     ipaUrl:
       'https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa',
     fileName: 'KhangMusic-iOS.ipa',
-    fallbackVersion: '3.5.0',
-    fallbackDate: '2026-12-10',
-    fallbackSizeBytes: 9462806,
-    fallbackSha256: '8b4eca416c3c2d96d0171692568249c585411011f403a52acb770246bfe82660',
+    fallbackVersion: '3.6.0',
+    fallbackDate: '2026-12-13',
+    fallbackSizeBytes: 9527960,
+    fallbackSha256: '2c07874afc6639de10734b9090a11cfbac1dd975a21d9f58e19cc2ef251fdb4c',
     altStoreSourceUrl: 'https://khangmusic-web.vercel.app/altstore.json',
   },
 
@@ -71,16 +71,5 @@ export const siteConfig = {
   installGuide: {
     title: 'Hướng dẫn cài đặt nhanh',
     installerFileName: 'Khang.Music.Setup.exe',
-  },
-
-  // 5. THÔNG SỐ HIỆU ỨNG NỀN ACOUSTIC ENERGY ENGINE (ZERO-LAG 200FPS)
-  canvasEffects: {
-    desktopElectrons: 36,
-    mobileElectrons: 16,
-    maxConnectionsPerElectron: 2,
-    shockwavePoolSize: 20,
-    photonCount: 6,
-    connectionDistance: 105,
-    beatIntervalSec: 0.484, // ~124 BPM
   },
 };

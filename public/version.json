@@ -1,13 +1,13 @@
 {
-  "version": "3.5.0",
-  "buildNumber": 10,
-  "releaseDate": "2026-12-10",
-  "releaseNotes": "- Sửa dứt điểm lỗi nhạc bị tắt ở giây thứ 40 (ưu tiên luồng full itag=18 & tự động khôi phục 403 trên cả Android và iOS).\n- Nâng cấp EQ 10 dải tần, Hiệu ứng Vang (Reverb) và 8D Audio tác động rõ rệt lên âm thanh thực.\n- Tối ưu tốc độ tải nhạc <1s và giao diện mượt mà trên máy yếu.",
+  "version": "3.6.0",
+  "buildNumber": 11,
+  "releaseDate": "2026-12-13",
+  "releaseNotes": "- Cơ chế phát nhạc đa client YouTube bền vững, tự chuyển luồng dự phòng và tối ưu bitrate theo mạng giúp nghe nhạc liên tục không bị đứng hay cắt giữa chừng.\n- Giao diện Obsidian tối giản mượt mà trên máy yếu với hiệu ứng morph logo khởi động và chuyển ảnh bìa êm ái.\n- Cập nhật đầy đủ quyền riêng tư & đồng ý chủ động theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.",
   "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
-  "androidSize": 64935330,
-  "androidSha256": "179583b1ea1fac800abd14cd995263d88580fa5b75dfb917192b44b81f697956",
+  "androidSize": 65429898,
+  "androidSha256": "a34ca12608be186e7b4fc3dcce0c2877193249565c42aa7a6e8aa800f772607a",
   "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-  "iosSize": 9462806,
-  "iosSha256": "8b4eca416c3c2d96d0171692568249c585411011f403a52acb770246bfe82660",
+  "iosSize": 9527960,
+  "iosSha256": "2c07874afc6639de10734b9090a11cfbac1dd975a21d9f58e19cc2ef251fdb4c",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }
