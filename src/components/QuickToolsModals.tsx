@@ -251,7 +251,7 @@ export function ChangelogModal({
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
               (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
-              '- Sửa dứt điểm lỗi đứng/khựng nhạc ở giây thứ ~10 trên mọi nguồn phát (YouTube, SoundCloud HLS, cache & phát trực tuyến).\n- Bổ sung kiểm soát backpressure và timeout thông minh cho proxy cục bộ khi trình phát tạm dừng nhận dữ liệu.\n- Loại bỏ hộp chỉ mục sidx trên phân đoạn SoundCloud HLS (.m4s), giữ ổn định phiên phát và DSP trên Android & iOS (v5.0.2).'}
+              '- Sửa triệt để lỗi bấm chọn/chuyển bài mới lúc phát được lúc không và lỗi kẹt toàn bộ luồng phát sau khi một bài gặp sự cố trên cả iOS & Android.\n- Bổ sung giới hạn timeout an toàn cho các lệnh điều khiển trình phát và audio session trong KhangAudioHandler.\n- Tự động khởi tạo lại proxy cục bộ, giới hạn chính xác byte Range cho AVPlayer trên iOS, hủy ngay kết nối treo khi chuyển bài và hoàn thiện phục hồi lỗi ở AppState (v5.0.3).'}
           </p>
         </div>
 

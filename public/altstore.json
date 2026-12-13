@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "5.0.2",
-          "buildVersion": "14",
+          "version": "5.0.3",
+          "buildVersion": "15",
           "date": "2026-12-13",
-          "localizedDescription": "Sửa dứt điểm lỗi đứng/khựng nhạc ở giây thứ ~10 trên YouTube, SoundCloud HLS, cache/proxy cục bộ và nâng cao độ ổn định phát nhạc trên Android & iOS.",
+          "localizedDescription": "Sửa triệt để lỗi chuyển bài lúc được lúc không và lỗi kẹt toàn bộ luồng phát sau khi một bài gặp sự cố trên iOS & Android; nâng cao độ ổn định proxy cục bộ, Range AVPlayer và phục hồi lỗi ở AppState.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9691608
+          "size": 9703185
         }
       ],
       "appPermissions": {
