@@ -49,10 +49,10 @@ export const siteConfig = {
     apkUrl:
       'https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk',
     fileName: 'KhangMusic.apk',
-    fallbackVersion: '3.6.0',
+    fallbackVersion: '5.0.0',
     fallbackDate: '2026-12-13',
-    fallbackSizeBytes: 65429898,
-    fallbackSha256: 'a34ca12608be186e7b4fc3dcce0c2877193249565c42aa7a6e8aa800f772607a',
+    fallbackSizeBytes: 65791142,
+    fallbackSha256: '476788ab1ed5007a47ef36149e462cb2791792128753af7f9e20ad4b412566d2',
   },
 
   // 3C. FILE CÀI ĐẶT IOS (.IPA)
@@ -60,10 +60,10 @@ export const siteConfig = {
     ipaUrl:
       'https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa',
     fileName: 'KhangMusic-iOS.ipa',
-    fallbackVersion: '3.6.0',
+    fallbackVersion: '5.0.0',
     fallbackDate: '2026-12-13',
-    fallbackSizeBytes: 9527960,
-    fallbackSha256: '2c07874afc6639de10734b9090a11cfbac1dd975a21d9f58e19cc2ef251fdb4c',
+    fallbackSizeBytes: 9595484,
+    fallbackSha256: 'd05275dce4adfe87e24f0043f057fecb3ae79f742359ba725cf52f9cafada82e',
     altStoreSourceUrl: 'https://khangmusic-web.vercel.app/altstore.json',
   },
 

@@ -264,14 +264,18 @@ export function App() {
       className="relative flex min-h-[100dvh] flex-col items-center justify-between bg-[#07080C] px-4 py-4 sm:px-6 sm:py-6"
       style={{ touchAction: 'pan-y' }}
     >
-      {/* Crisp static studio grid background (zero JS loops, zero radial glow) */}
+      {/* Static studio grid + layered cyan/indigo radial spotlight (zero JS loops, zero filter:blur) */}
       <div
         aria-hidden="true"
-        className="studio-grid-bg pointer-events-none fixed inset-0 z-0 opacity-70"
+        className="studio-grid-bg pointer-events-none fixed inset-0 z-0 opacity-85"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-transparent via-[#07080C]/45 to-[#07080C]"
+        className="hero-focal-spotlight pointer-events-none fixed inset-0 z-0"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-transparent via-[#07080C]/35 to-[#07080C]"
       />
 
       {/* 1. STUDIO NAVIGATION BAR */}
@@ -338,13 +342,35 @@ export function App() {
 
       {/* 2. HERO, 3-PLATFORM BENTO DOWNLOAD GRID, SHOWCASE, INSTALL GUIDE & FEEDBACK */}
       <main className="animate-fade-up relative z-10 my-auto flex w-full max-w-5xl flex-col items-center py-8 text-center">
+        {/* Crisp static concentric acoustic/orbital ring focal emblem centered behind hero centerpiece */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 left-1/2 -z-10 h-[340px] w-[340px] -translate-x-1/2 sm:-top-12 sm:h-[460px] sm:w-[460px]"
+        >
+          <svg
+            viewBox="0 0 460 460"
+            fill="none"
+            className="h-full w-full"
+          >
+            <circle cx="230" cy="210" r="76" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.22" />
+            <circle cx="230" cy="210" r="118" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.14" strokeDasharray="4 6" />
+            <circle cx="230" cy="210" r="164" stroke="#818CF8" strokeWidth="1" strokeOpacity="0.11" />
+            <circle cx="230" cy="210" r="212" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.06" strokeDasharray="2 8" />
+            <line x1="18" y1="210" x2="94" y2="210" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.12" />
+            <line x1="366" y1="210" x2="442" y2="210" stroke="#38BDF8" strokeWidth="1" strokeOpacity="0.12" />
+            <circle cx="146" cy="126" r="2.5" fill="#38BDF8" fillOpacity="0.35" />
+            <circle cx="346" cy="144" r="2.5" fill="#818CF8" fillOpacity="0.32" />
+            <circle cx="312" cy="296" r="2" fill="#38BDF8" fillOpacity="0.28" />
+          </svg>
+        </div>
+
         {/* Synced App Squircle Emblem */}
-        <div className="mb-5">
+        <div className="relative mb-5">
           <img
             src="/icon.png"
             alt="Khang Music App Icon"
             fetchPriority="high"
-            className="h-16 w-16 rounded-[18px] border border-white/15 shadow-xl shadow-black/60 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
+            className="h-16 w-16 rounded-[18px] border border-sky-300/25 shadow-xl shadow-black/60 sm:h-[72px] sm:w-[72px] sm:rounded-[20px]"
           />
         </div>
 
@@ -355,10 +381,6 @@ export function App() {
 
         <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
           {siteConfig.brand.subtitle}
-        </p>
-
-        <p className="mt-2 text-xs font-medium tracking-wide text-slate-400">
-          Không quảng cáo • EQ 10 dải tần, Reverb &amp; 8D Audio • Đồng bộ thư viện đa thiết bị
         </p>
 
         {/* Elevated 3-Platform Bento Download Grid */}
@@ -624,7 +646,7 @@ export function App() {
         {activeModal === 'changelog' && (
           <ChangelogModal
             mobileVersion={mobileVersion}
-            buildNumber={mobileInfo?.buildNumber ?? 10}
+            buildNumber={mobileInfo?.buildNumber ?? 12}
             releaseDate={mobileInfo?.releaseDate ?? siteConfig.android.fallbackDate}
             releaseNotes={mobileInfo?.releaseNotes ?? ''}
             windowsVersion={windowsBadge}

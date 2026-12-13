@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "3.6.0",
-          "buildVersion": "11",
+          "version": "5.0.0",
+          "buildVersion": "12",
           "date": "2026-12-13",
-          "localizedDescription": "Phát nhạc đa client YouTube bền vững không đứng nhạc, tối ưu âm thanh theo mạng, giao diện Obsidian mượt máy yếu với morph logo và tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP.",
+          "localizedDescription": "Sửa dứt điểm lỗi phát nhạc mất tiếng, tối ưu tốc độ tải nhạc lạnh tức thì, nâng cấp khung trình phát đối xứng, hiệu ứng morph logo mượt máy yếu, Lyrics Card nghệ thuật mới và Wrapped sạch đẹp.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9527960
+          "size": 9595484
         }
       ],
       "appPermissions": {

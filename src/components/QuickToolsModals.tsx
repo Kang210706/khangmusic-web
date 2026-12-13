@@ -250,7 +250,8 @@ export function ChangelogModal({
           </div>
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
-              '- Sửa dứt điểm lỗi nhạc tắt ở giây 40.\n- Nâng cấp EQ 10 dải tần, Vang và 8D Audio.\n- Tối ưu tải nhạc <1s và giao diện mượt mà.'}
+              (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
+              '- Khắc phục triệt để lỗi không phát tiếng (luồng video VP9) trên Android & iOS.\n- Tối ưu tốc độ tải nhạc lạnh tức thì và proxy âm thanh mượt mà.\n- Làm mới hiệu ứng mở app, trình phát, Lyric Card và Wrapped v5.0.0.'}
           </p>
         </div>
 
@@ -276,6 +277,28 @@ export function ChangelogModal({
 /* ============================================================================
  * 3. FEEDBACK MODAL (Gửi trực tiếp về email khang.nguyen.eng@gmail.com)
  * ========================================================================== */
+const CATEGORY_ASCII_MAP: Record<'Góp ý' | 'Báo lỗi' | 'Đề xuất', string> = {
+  'Góp ý': 'Feedback',
+  'Báo lỗi': 'Bug Report',
+  'Đề xuất': 'Feature Request',
+};
+
+function isProviderSuccess(data: unknown): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const success = (data as { success?: unknown }).success;
+  return success === true || success === 'true';
+}
+
+async function parseJsonSafe(res: Response): Promise<Record<string, unknown> | null> {
+  const raw = await res.text();
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function FeedbackModal({
   defaultPlatform,
   onOpenLegal,
@@ -307,7 +330,8 @@ export function FeedbackModal({
       );
       return;
     }
-    if (message.trim().length < 5) {
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length < 5) {
       setErrorMsg('Vui lòng nhập nội dung góp ý ít nhất 5 ký tự.');
       return;
     }
@@ -316,51 +340,112 @@ export function FeedbackModal({
     setErrorMsg('');
 
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 10000);
+    const timer = window.setTimeout(() => controller.abort(), 14000);
 
     try {
       const contact = senderEmail.trim();
-      const formData = new FormData();
-      formData.append('access_key', '90dffb20-272a-4c13-b93f-71a058fce96e');
-      formData.append('subject', `[Khang Music] ${category} (${platform})`);
-      formData.append('from_name', contact || 'Người dùng Khang Music');
-      if (contact.includes('@')) {
-        formData.append('email', contact);
-      }
-      formData.append(
-        'message',
-        `Loại: ${category}\nNền tảng: ${platform}\nLiên hệ: ${contact || 'Ẩn danh'}\n\n${message.trim()}`
-      );
+      const hasEmail = contact.includes('@');
+      const subject = `[Khang Music] ${CATEGORY_ASCII_MAP[category]} / ${category} (${platform})`;
+      const formattedMessage = `Loai: ${category}\nNen tang: ${platform}\nLien he: ${contact || 'An danh'}\n\n${trimmedMessage}`;
 
-      const res = await fetch('https://api.web3forms.com/submit', {
+      // 1. Primary: Server proxy /api/feedback (Resend -> Web3Forms -> FormSubmit)
+      try {
+        const apiRes = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            category,
+            platform,
+            senderEmail: contact,
+            message: trimmedMessage,
+            consentAccepted: true,
+          }),
+          signal: controller.signal,
+        });
+        const apiData = await parseJsonSafe(apiRes);
+        if (apiRes.ok && apiData?.ok === true) {
+          setStatus('sent');
+          return;
+        }
+      } catch (apiErr) {
+        if (apiErr instanceof DOMException && apiErr.name === 'AbortError') {
+          throw apiErr;
+        }
+        // Any failed /api/feedback attempt falls through to client-side providers
+      }
+
+      // 2. Client fallback (a): Web3Forms JSON (strict boolean botcheck: false, non-empty email)
+      let lastError = '';
+      try {
+        const w3Res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: '90dffb20-272a-4c13-b93f-71a058fce96e',
+            botcheck: false,
+            subject,
+            from_name: contact || 'Nguoi dung Khang Music',
+            email: hasEmail ? contact : 'feedback@khangmusic.app',
+            ...(hasEmail ? { replyto: contact } : {}),
+            category,
+            platform,
+            message: formattedMessage,
+          }),
+          signal: controller.signal,
+        });
+        const w3Data = await parseJsonSafe(w3Res);
+        if (w3Res.ok && isProviderSuccess(w3Data)) {
+          setStatus('sent');
+          return;
+        }
+        lastError = String(w3Data?.message || `HTTP ${w3Res.status}`);
+      } catch (w3Err) {
+        if (w3Err instanceof DOMException && w3Err.name === 'AbortError') {
+          throw w3Err;
+        }
+        lastError = w3Err instanceof Error ? w3Err.message : 'Web3Forms error';
+      }
+
+      // 3. Client fallback (b): FormSubmit.co AJAX (strict success === true || 'true')
+      const fsRes = await fetch(`https://formsubmit.co/ajax/${siteConfig.brand.email}`, {
         method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: contact || 'Nguoi dung Khang Music',
+          email: hasEmail ? contact : 'feedback@khangmusic.app',
+          _subject: subject,
+          _template: 'table',
+          _captcha: 'false',
+          ...(hasEmail ? { _replyto: contact } : {}),
+          category,
+          platform,
+          message: formattedMessage,
+        }),
         signal: controller.signal,
       });
-
-      const raw = await res.text();
-      let data: { success?: boolean; message?: string } | null = null;
-      try {
-        data = JSON.parse(raw) as { success?: boolean; message?: string };
-      } catch {
-        data = null;
+      const fsData = await parseJsonSafe(fsRes);
+      if (fsRes.ok && isProviderSuccess(fsData)) {
+        setStatus('sent');
+        return;
       }
 
-      const ok =
-        res.ok &&
-        (data?.success === true || raw.includes('Form submitted successfully'));
-      if (!ok) {
-        throw new Error(data?.message || `HTTP ${res.status}`);
-      }
-      setStatus('sent');
+      throw new Error(String(fsData?.message || lastError || `HTTP ${fsRes.status}`));
     } catch (err) {
       setStatus('error');
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
       const detail = err instanceof Error ? err.message : '';
       setErrorMsg(
         isAbort
-          ? 'Kết nối chậm (quá 10 giây). Vui lòng thử lại hoặc gửi nhanh qua Email bên dưới.'
+          ? 'Kết nối chậm (quá 14 giây). Vui lòng thử lại hoặc gửi nhanh qua Email bên dưới.'
           : `Không thể gửi tự động (${detail || 'lỗi mạng'}). Bạn có thể bấm nút bên dưới để gửi qua ứng dụng Email.`
       );
     } finally {

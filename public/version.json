@@ -1,13 +1,13 @@
 {
-  "version": "3.6.0",
-  "buildNumber": 11,
+  "version": "5.0.0",
+  "buildNumber": 12,
   "releaseDate": "2026-12-13",
-  "releaseNotes": "- Cơ chế phát nhạc đa client YouTube bền vững, tự chuyển luồng dự phòng và tối ưu bitrate theo mạng giúp nghe nhạc liên tục không bị đứng hay cắt giữa chừng.\n- Giao diện Obsidian tối giản mượt mà trên máy yếu với hiệu ứng morph logo khởi động và chuyển ảnh bìa êm ái.\n- Cập nhật đầy đủ quyền riêng tư & đồng ý chủ động theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.",
+  "releaseNotes": "- Sửa dứt điểm lỗi phát nhạc không tiếng (lọc chặt luồng audio thực, loại trừ video-only) và tăng tốc độ khởi phát nhạc lạnh tức thì.\n- Nâng cấp trình phát nhạc với khung ảnh bìa studio đối xứng, hiệu ứng morph logo mở app mượt mà trên máy yếu và ảnh Lyrics Card nghệ thuật mới.\n- Làm sạch tên bài hát / nghệ sĩ trong Wrapped, đồng bộ 2 chiều qua Supabase và đổi biểu tượng tài khoản sang icon người dùng tinh gọn.",
   "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
-  "androidSize": 65429898,
-  "androidSha256": "a34ca12608be186e7b4fc3dcce0c2877193249565c42aa7a6e8aa800f772607a",
+  "androidSize": 65791142,
+  "androidSha256": "476788ab1ed5007a47ef36149e462cb2791792128753af7f9e20ad4b412566d2",
   "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-  "iosSize": 9527960,
-  "iosSha256": "2c07874afc6639de10734b9090a11cfbac1dd975a21d9f58e19cc2ef251fdb4c",
+  "iosSize": 9595484,
+  "iosSha256": "d05275dce4adfe87e24f0043f057fecb3ae79f742359ba725cf52f9cafada82e",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }
