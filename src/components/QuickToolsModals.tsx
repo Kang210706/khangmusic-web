@@ -251,7 +251,7 @@ export function ChangelogModal({
           <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-300">
             {releaseNotes ||
               (siteConfig.android as { fallbackReleaseNotes?: string }).fallbackReleaseNotes ||
-              '- Sửa triệt để lỗi tắt màn hình phát hết bài bị đứng im hoặc phát nhầm thứ tự, đồng thời đồng bộ chính xác thông tin bài hát và trạng thái phát trên màn hình khóa (iOS & Android).\n- Hỗ trợ nạp các bài kế tiếp vào hardware queue theo đúng thứ tự danh sách phát và giữ trạng thái phát mượt khi chuyển bài chạy nền (v5.0.5).'}
+              '- Phát nhạc liên tục & chuyển bài mượt mà (crossfade) khi tắt màn hình trên Android & iOS, tự động dừng hẳn đúng lúc khi hết hẹn giờ đi ngủ.\n- Khắc phục triệt để DSP âm thanh (EQ, Vang, Audio 8D) tác động chuẩn xác, giữ chất lượng sạch không méo/clipping (v5.0.9).'}
           </p>
         </div>
 

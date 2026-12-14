@@ -18,12 +18,12 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "5.0.5",
-          "buildVersion": "17",
-          "date": "2026-12-13",
-          "localizedDescription": "Sửa triệt để lỗi tắt màn hình hết bài bị đứng im và đồng bộ chính xác tên bài, thời lượng, trạng thái phát trên màn hình khóa iOS & Android.",
+          "version": "5.0.9",
+          "buildVersion": "18",
+          "date": "2026-12-14",
+          "localizedDescription": "Phát nhạc liên tục và chuyển bài crossfade mượt mà khi tắt màn hình, tự dừng chuẩn xác khi hết sleep timer, cùng xử lý DSP (EQ, Vang, Audio 8D) sạch sẽ không méo tiếng trên iOS & Android.",
           "downloadURL": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-          "size": 9705622
+          "size": 9717751
         }
       ],
       "appPermissions": {

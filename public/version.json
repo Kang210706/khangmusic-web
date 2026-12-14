@@ -1,13 +1,13 @@
 {
-  "version": "5.0.5",
-  "buildNumber": 17,
-  "releaseDate": "2026-12-13",
-  "releaseNotes": "- Sửa triệt để lỗi tắt màn hình phát hết bài bị đứng im hoặc phát nhầm thứ tự, đồng thời đồng bộ chính xác tên bài, thời lượng, ảnh bìa và vị trí phát trên màn hình khóa (iOS & Android).\n- Hỗ trợ nạp các bài kế tiếp (cả offline, cache và stream qua proxy/URI) vào hardware queue theo đúng thứ tự danh sách phát và giữ trạng thái phát mượt khi chuyển bài chạy nền.",
+  "version": "5.0.9",
+  "buildNumber": 18,
+  "releaseDate": "2026-12-14",
+  "releaseNotes": "- Phát nhạc liên tục & chuyển bài mượt mà (crossfade) khi tắt màn hình trên Android & iOS, tự động dừng hẳn đúng thời điểm khi hết hẹn giờ đi ngủ (sleep timer).\n- Khắc phục triệt để hệ thống DSP âm thanh (EQ, Vang, Audio 8D) tác động chuẩn xác lên âm thanh đầu ra mà vẫn giữ nguyên chất lượng sạch, không méo tiếng hay clipping.",
   "androidUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/android-latest/KhangMusic.apk",
-  "androidSize": 66463858,
-  "androidSha256": "56ed8c8cb27e1294c4cdbf820e77b44a6424b095c6ddef217f2b45f20c0b11a2",
+  "androidSize": 66545778,
+  "androidSha256": "6b5180e4078a331b29356338d865e51a080e042366c3fe3c2bbd414528edfc9b",
   "iosUrl": "https://github.com/Kang210706/khangamnhac-ios/releases/download/ios-latest/KhangMusic-iOS.ipa",
-  "iosSize": 9705622,
-  "iosSha256": "b31f2c02dce3545204da55c2cc8044a1d2d6e50dd9235c8ddefbb63d6e213f1f",
+  "iosSize": 9717751,
+  "iosSha256": "e1db9b535da1c0681163fea67575f5585dc6fe17c57c93f33af68e9793925456",
   "altStoreSourceUrl": "https://khangmusic-web.vercel.app/altstore.json"
 }
